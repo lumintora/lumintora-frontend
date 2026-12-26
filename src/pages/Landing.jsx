@@ -4,6 +4,7 @@ import {
   GitBranch, ShieldCheck, Server, Cloud, Database, Zap, User,
 } from 'lucide-react'
 import { topicCount, readyCount, SECTIONS } from '../lib/hld'
+import Logo from '../components/Logo'
 import '../styles/app.css'
 
 // A static, clearly-labelled preview of the architecture canvas — marketing
@@ -23,10 +24,14 @@ function CanvasPreview() {
         <span className="dot" /><span className="dot" /><span className="dot" />
         <span className="cap">url-shortener · target 50k RPS · deterministic grade</span>
       </div>
-      <div style={{ position: 'relative', height: 300, background: 'var(--bg-ink)', backgroundImage: 'radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px)', backgroundSize: '22px 22px' }}>
+      <div className="lp-tiers"><span>Edge</span><span>Compute</span><span>Data</span></div>
+      <div style={{ position: 'relative', height: 288, background: 'var(--bg-ink)', backgroundImage: 'radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px)', backgroundSize: '22px 22px' }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
           {edges.map(([a, b], i) => (
-            <line key={i} x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} stroke="var(--text-3)" strokeWidth="0.35" />
+            <line key={`e${i}`} x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} stroke="var(--text-3)" strokeWidth="0.35" />
+          ))}
+          {edges.map(([a, b], i) => (
+            <line key={`f${i}`} className="lp-flow" x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} style={{ animationDelay: `${i * 0.18}s` }} />
           ))}
         </svg>
         {nodes.map((n, i) => (
@@ -65,7 +70,7 @@ export default function Landing() {
   return (
     <div className="lp">
       <nav className="lp-nav">
-        <Link to="/" className="brand"><span className="mark"><Network size={16} /></span> Lumintora</Link>
+        <Link to="/" className="brand" aria-label="Lumintora"><Logo size={26} dark="var(--text-2)" surface="var(--bg)" /></Link>
         <div className="links">
           <a href="#pillars">Pillars</a>
           <a href="#how">How it works</a>
@@ -77,12 +82,12 @@ export default function Landing() {
 
       <div className="lp-wrap">
         <header className="lp-hero">
-          <span className="eyebrow lp-eyebrow"><span className="chip accent"><Gauge size={12} /> Engineering mastery</span></span>
-          <h1>Engineering systems.<br /><span className="hl">Not memorizing answers.</span></h1>
-          <p>Lumintora is an interactive environment for designing, implementing and operating real software systems. Lay out architectures on a live canvas, defend your trade-offs, and build competency that transfers to production — graded deterministically, never faked.</p>
+          <span className="eyebrow lp-eyebrow"><span className="chip accent"><Gauge size={12} /> Precision engineering atelier</span></span>
+          <h1>Engineering Systems.<br /><span className="hl">Not Memorizing Answers.</span></h1>
+          <p>Develop the ability to design, implement and reason about production-grade software systems through realistic engineering challenges.</p>
           <div className="acts">
-            <Link to="/register" className="btn btn-primary btn-lg"><PenTool size={16} /> Start designing</Link>
-            <Link to="/login" className="btn btn-outline btn-lg">I have an account <ArrowRight size={16} /></Link>
+            <Link to="/register" className="btn btn-primary btn-lg"><PenTool size={16} /> Explore Engineering</Link>
+            <a href="#pillars" className="btn btn-outline btn-lg">Explore the Curriculum <ArrowRight size={16} /></a>
           </div>
           <div className="meta">
             <div><b>3</b> engineering pillars</div>
@@ -136,9 +141,7 @@ export default function Landing() {
 
         <footer className="lp-foot">
           <div className="row">
-            <span className="brand" style={{ display: 'inline-flex', alignItems: 'center', gap: 9, color: 'var(--text-2)', fontWeight: 600 }}>
-              <span className="mark" style={{ width: 22, height: 22 }}><Network size={13} /></span> Lumintora
-            </span>
+            <Logo size={22} dark="var(--text-3)" surface="var(--bg)" wordColor="var(--text-2)" />
             <div style={{ display: 'flex', gap: 18 }}>
               <Link to="/privacy">Privacy</Link>
               <Link to="/terms">Terms</Link>

@@ -416,6 +416,19 @@
 .auth-back { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-2); margin-bottom: 26px; }
 .auth-back:hover { color: var(--text); }
 
+/* ───────────────────────── Hero flow + reduced motion ─────────────── */
+.lp-flow { stroke: var(--accent); stroke-width: 0.5; fill: none; stroke-dasharray: 2 3; opacity: 0.6; animation: flow 1.5s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -5; } }
+.lp-tiers { display: flex; justify-content: space-around; padding: 9px 16px 0; }
+.lp-tiers span { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
+
 /* ───────────────────────── Responsive ─────────────────────────────── */
 @media (max-width: 900px) {
   .auth { grid-template-columns: 1fr; }

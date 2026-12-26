@@ -11,8 +11,8 @@ export const THEMES = [
   {
     id: 'graphite',
     name: 'Graphite',
-    blurb: 'Dark graphite with a restrained blue/violet accent.',
-    accent: '#6e8bff', accentHover: '#5a79f5', accent2: '#a98bff', accentInk: '#9fb2ff',
+    blurb: 'Dark graphite with the Lumintora violet accent (#7140ff).',
+    accent: '#7140ff', accentHover: '#5e2cf0', accent2: '#8b6bff', accentInk: '#b7a4ff',
   },
 ]
 
@@ -30,14 +30,14 @@ export function applyTheme() {
   set('--accent-hover', t.accentHover)
   set('--accent-2', t.accent2)
   set('--accent-ink', t.accentInk)
-  set('--accent-soft', 'rgba(110,139,255,0.12)')
-  set('--accent-softer', 'rgba(110,139,255,0.07)')
-  set('--accent-border', 'rgba(110,139,255,0.30)')
-  set('--border-accent', 'rgba(110,139,255,0.34)')
-  set('--accent-glow', 'rgba(110,139,255,0.26)')
+  set('--accent-soft', 'rgba(113,64,255,0.14)')
+  set('--accent-softer', 'rgba(113,64,255,0.08)')
+  set('--accent-border', 'rgba(113,64,255,0.32)')
+  set('--border-accent', 'rgba(113,64,255,0.36)')
+  set('--accent-glow', 'rgba(113,64,255,0.30)')
   set('--grad', `linear-gradient(135deg, ${t.accent}, ${t.accent})`)
   set('--grad-deep', `linear-gradient(135deg, ${t.accentHover}, ${t.accentHover})`)
-  set('--shadow-accent', '0 10px 34px -12px rgba(110,139,255,0.26)')
+  set('--shadow-accent', '0 10px 34px -12px rgba(113,64,255,0.30)')
 
   root.setAttribute('data-theme', t.id)
   return t

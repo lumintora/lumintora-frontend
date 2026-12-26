@@ -28,23 +28,24 @@
   --text-3: #626c7e;
   --text-on-accent: #ffffff;
 
-  /* ── Accent: restrained blue → violet. Never a loud hero gradient. ─── */
-  --accent:        #6e8bff;   /* blue — primary action */
-  --accent-hover:  #5a79f5;
-  --accent-2:      #a98bff;   /* violet — secondary / highlight */
-  --accent-ink:    #9fb2ff;   /* accent text legible on graphite */
-  --accent-soft:   rgba(110,139,255,0.12);
-  --accent-softer: rgba(110,139,255,0.07);
-  --accent-border: rgba(110,139,255,0.30);
-  --border-accent: rgba(110,139,255,0.34);
-  --accent-glow:   rgba(110,139,255,0.26);
+  /* ── Accent: THE LUMINTORA VIOLET (#7140ff, from the logo). Source of ─
+       truth for actions, active nav, focus, selection. Never a hero wash. ─ */
+  --accent:        #7140ff;   /* brand violet — primary action */
+  --accent-hover:  #5e2cf0;
+  --accent-2:      #8b6bff;   /* lighter violet — secondary / highlight */
+  --accent-ink:    #b7a4ff;   /* brand violet, legible as text on graphite */
+  --accent-soft:   rgba(113,64,255,0.14);
+  --accent-softer: rgba(113,64,255,0.08);
+  --accent-border: rgba(113,64,255,0.32);
+  --border-accent: rgba(113,64,255,0.36);
+  --accent-glow:   rgba(113,64,255,0.30);
 
   /* ── Functional signal colours, tuned for dark ─────────────────────── */
   --green:  #3ecf8e;  --green-soft: rgba(62,207,142,0.12);
   --amber:  #e3b341;  --amber-soft: rgba(227,179,65,0.12);
   --rose:   #ff6b6b;  --rose-soft:  rgba(255,107,107,0.12);
   --cyan:   #4ac2e0;  --cyan-soft:  rgba(74,194,224,0.12);
-  --violet: #a98bff;  --violet-soft: rgba(169,139,255,0.12);
+  --violet: #8b6bff;  --violet-soft: rgba(139,107,255,0.14);
 
   /* legacy aliases kept so pre-existing pages resolve on the dark theme */
   --accent-3: var(--green);
@@ -118,7 +119,7 @@ a { color: inherit; text-decoration: none; }
 button { cursor: pointer; font-family: var(--font-body); color: inherit; }
 input, textarea, select { font-family: var(--font-body); }
 code, pre, kbd { font-family: var(--font-mono); }
-::selection { background: rgba(110,139,255,0.30); color: #fff; }
+::selection { background: rgba(113,64,255,0.34); color: #fff; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 

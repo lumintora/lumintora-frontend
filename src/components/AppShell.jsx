@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import Logo from './Logo'
 import {
   LayoutGrid, Network, Boxes, BrainCircuit, FlaskConical, Swords, LineChart,
   Menu, X, LogOut, User, Settings, ChevronRight, Flame,
@@ -28,9 +29,8 @@ function Rail({ open, onClose }) {
     <>
       <div className={`railscrim ${open ? 'show' : ''}`} onClick={onClose} />
       <aside className={`rail ${open ? 'open' : ''}`}>
-        <Link to="/overview" className="rail-brand" onClick={onClose}>
-          <span className="mark"><Network size={16} /></span>
-          <span className="name">Lumintora</span>
+        <Link to="/overview" className="rail-brand" onClick={onClose} aria-label="Lumintora">
+          <Logo size={25} dark="var(--text-2)" surface="var(--bg-1)" />
         </Link>
         <nav className="rail-nav">
           {NAV.map((item, i) =>

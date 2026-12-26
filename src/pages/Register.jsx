@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { Mail, Lock, User, AtSign, ArrowRight, ArrowLeft, Network, Check, X, Gauge, Boxes, BrainCircuit } from 'lucide-react'
+import { Mail, Lock, User, AtSign, ArrowRight, ArrowLeft, Check, X, Gauge, Boxes, BrainCircuit } from 'lucide-react'
+import Logo from '../components/Logo'
 import GoogleIcon from '../components/GoogleIcon'
 import { API_BASE } from '../lib/api'
 import '../styles/app.css'
@@ -44,7 +45,7 @@ export default function Register() {
   return (
     <div className="auth">
       <div className="auth-brand">
-        <Link to="/" className="top"><span className="mark"><Network size={16} /></span> Lumintora</Link>
+        <Link to="/" className="top" aria-label="Lumintora"><Logo size={26} dark="var(--text-2)" surface="var(--bg-1)" /></Link>
         <div className="mid">
           <span className="eyebrow">Create your account</span>
           <h2>Build systems.<br />Prove you can.</h2>
