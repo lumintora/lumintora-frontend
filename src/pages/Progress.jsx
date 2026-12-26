@@ -24,9 +24,9 @@ export default function Progress() {
       </div>
 
       <div className="stat-row">
-        <div className="stat"><div className="lab"><Zap size={15} /> Experience</div><div className="val">{user?.xp ?? 0}</div><div className="sub">XP earned</div></div>
-        <div className="stat"><div className="lab"><Flame size={15} /> Current streak</div><div className="val">{activity?.current_streak ?? user?.streak ?? 0}</div><div className="sub">Longest {activity?.longest_streak ?? 0} days</div></div>
-        <div className="stat"><div className="lab"><CalendarDays size={15} /> Active days</div><div className="val">{activity?.total_active_days ?? 0}</div><div className="sub">{activity?.total_contributions ?? 0} contributions</div></div>
+        <div className="stat violet"><div className="lab"><Zap size={15} /> Experience</div><div className="val">{user?.xp ?? 0}</div><div className="sub">XP earned</div></div>
+        <div className="stat amber"><div className="lab"><Flame size={15} /> Current streak</div><div className="val">{activity?.current_streak ?? user?.streak ?? 0}</div><div className="sub">Longest {activity?.longest_streak ?? 0} days</div></div>
+        <div className="stat cyan"><div className="lab"><CalendarDays size={15} /> Active days</div><div className="val">{activity?.total_active_days ?? 0}</div><div className="sub">{activity?.total_contributions ?? 0} contributions</div></div>
       </div>
 
       <div className="card" style={{ marginTop: 20 }}>

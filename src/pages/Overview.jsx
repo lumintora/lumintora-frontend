@@ -27,8 +27,8 @@ export default function Overview() {
   // ready content today. Not a fabricated mastery score.
   const pillars = [
     { label: 'HLD Studio', to: '/hld', icon: Network, ready: readyCount(), total: topicCount() },
-    { label: 'LLD Workshop', to: '/lld', icon: Boxes, ready: 0, total: 12 },
-    { label: 'AI/ML Systems', to: '/ai-systems', icon: BrainCircuit, ready: 0, total: 10 },
+    { label: 'LLD Workshop', to: '/lld', icon: Boxes, ready: 1, total: 1 },
+    { label: 'AI/ML Systems', to: '/ai-systems', icon: BrainCircuit, ready: 4, total: 4 },
   ]
 
   return (
@@ -40,22 +40,22 @@ export default function Overview() {
       </div>
 
       <div className="stat-row">
-        <div className="stat">
+        <div className="stat violet">
           <div className="lab"><Zap size={15} /> Experience</div>
           <div className="val">{user?.xp ?? 0}</div>
           <div className="sub">XP earned</div>
         </div>
-        <div className="stat">
+        <div className="stat amber">
           <div className="lab"><Flame size={15} /> Streak</div>
           <div className="val">{activity?.current_streak ?? user?.streak ?? 0}<span style={{ fontSize: 15, color: 'var(--text-3)' }}> days</span></div>
           <div className="sub">Longest {activity?.longest_streak ?? 0} days</div>
         </div>
-        <div className="stat">
+        <div className="stat cyan">
           <div className="lab"><CalendarDays size={15} /> Active days</div>
           <div className="val">{activity?.total_active_days ?? 0}</div>
           <div className="sub">{activity?.total_contributions ?? 0} contributions</div>
         </div>
-        <div className="stat">
+        <div className="stat green">
           <div className="lab"><Target size={15} /> Ready topics</div>
           <div className="val">{readyCount()}<span style={{ fontSize: 15, color: 'var(--text-3)' }}> / {topicCount()}</span></div>
           <div className="sub">HLD interactive content</div>

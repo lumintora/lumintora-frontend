@@ -63,10 +63,17 @@
   --radius-sm: 7px;
   --radius-xs: 5px;
 
-  /* ── Type: precise sans for UI, mono for data & technical labels ───── */
-  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  /* ── Type: distinctive display, precise UI sans, mono for data ─────── */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-body:    'Inter', system-ui, -apple-system, sans-serif;
   --font-mono:    'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+  /* ── Material: what stops surfaces reading flat/AI-generated ───────── */
+  --panel-grad: linear-gradient(180deg, rgba(255,255,255,0.028), rgba(255,255,255,0) 140px);
+  --edge-top:   inset 0 1px 0 rgba(255,255,255,0.06);
+  --edge-top-strong: inset 0 1px 0 rgba(255,255,255,0.10);
+  --accent-grad: linear-gradient(180deg, #8158ff, #6835ee);
+  --glow: radial-gradient(60% 80% at 50% 0%, var(--accent-glow), transparent 70%);
 
   /* ── Elevation: soft, directional — never hard brutalist offsets ───── */
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.45);
@@ -130,6 +137,9 @@
   --topbar-bg: rgba(255,255,255,0.78);
   --nav-bg:    rgba(255,255,255,0.75);
   --grid-line: rgba(20,18,30,0.03);
+  --panel-grad: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0) 140px);
+  --edge-top:   inset 0 1px 0 rgba(255,255,255,0.9);
+  --edge-top-strong: inset 0 1px 0 rgba(255,255,255,0.5);
 
   --shadow-sm: 0 1px 2px rgba(20,18,30,0.08);
   --shadow:    0 6px 22px -10px rgba(20,18,30,0.18);
@@ -157,11 +167,18 @@ body {
   background-position: -1px -1px;
 }
 
+/* Fine film grain over everything — subtle materiality, not texture-for-show. */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-mode="light"] body::before { opacity: 0.02; }
+
 h1,h2,h3,h4,h5,h6 {
   font-family: var(--font-display);
-  font-weight: 650;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   color: var(--text);
   font-optical-sizing: auto;
 }

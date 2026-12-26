@@ -52,11 +52,11 @@ function CanvasPreview() {
 }
 
 const PILLARS = [
-  { icon: Network, title: 'HLD Studio', live: true, desc: 'Structured curriculum plus a real architecture canvas graded against throughput, latency and failure.',
+  { icon: Network, title: 'HLD Studio', live: true, c: 'var(--accent)', desc: 'Structured curriculum plus a real architecture canvas graded against throughput, latency and failure.',
     items: ['Interactive component canvas', 'Deterministic design grading', 'Capacity calculator'] },
-  { icon: Boxes, title: 'LLD Workshop', live: false, desc: 'Object modelling, SOLID and design patterns with executable class-design challenges in a sandbox.',
-    items: ['Class & interface design', 'Design-pattern exercises', 'Code + test execution'] },
-  { icon: BrainCircuit, title: 'AI/ML Systems', live: false, desc: 'The infrastructure around models: serving, retrieval, evaluation and production reliability.',
+  { icon: Boxes, title: 'LLD Workshop', live: true, c: 'var(--cyan)', desc: 'Object modelling, SOLID and design patterns with a class designer and deterministic critique.',
+    items: ['Class & relationship designer', 'SOLID / design critique', 'Executable code challenges'] },
+  { icon: BrainCircuit, title: 'AI/ML Systems', live: true, c: 'var(--green)', desc: 'The infrastructure around models: serving, retrieval, evaluation and production reliability.',
     items: ['RAG & vector retrieval', 'Model serving & scaling', 'LLM observability'] },
 ]
 
@@ -106,7 +106,7 @@ export default function Landing() {
           <div className="lp-pillars">
             {PILLARS.map(p => (
               <div key={p.title} className="lp-pillar">
-                <span className="ico"><p.icon size={20} /></span>
+                <span className="ico" style={{ background: `color-mix(in srgb, ${p.c} 16%, transparent)`, color: p.c }}><p.icon size={20} /></span>
                 <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   {p.title}
                   {p.live ? <span className="chip green">Live</span> : <span className="chip">Soon</span>}
