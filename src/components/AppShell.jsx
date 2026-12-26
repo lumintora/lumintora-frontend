@@ -126,7 +126,44 @@ export default function AppShell({ children, crumbs = [] }) {
           <UserMenu />
         </header>
         <main className="shell-main animate-fade">{children}</main>
+        <ShellFooter />
       </div>
     </div>
+  )
+}
+
+function ShellFooter() {
+  const year = new Date().getFullYear()
+  return (
+    <footer className="shell-foot">
+      <div className="inner">
+        <div className="col about">
+          <Logo size={22} dark="var(--text-2)" surface="var(--bg-1)" />
+          <p>An engineering mastery environment. Design, implement and reason about real production systems — not memorized answers.</p>
+        </div>
+        <div className="col">
+          <h5>Curriculum</h5>
+          <Link to="/hld">HLD Studio</Link>
+          <Link to="/lld">LLD Workshop</Link>
+          <Link to="/ai-systems">AI/ML Systems</Link>
+        </div>
+        <div className="col">
+          <h5>Practice</h5>
+          <Link to="/labs">Engineering Labs</Link>
+          <Link to="/arena">Design Arena</Link>
+          <Link to="/progress">My Progress</Link>
+        </div>
+        <div className="col">
+          <h5>Account</h5>
+          <Link to="/profile">Profile</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </div>
+      </div>
+      <div className="bar">
+        <span>© {year} Lumintora</span>
+        <span>Engineering systems, not answers.</span>
+      </div>
+    </footer>
   )
 }
