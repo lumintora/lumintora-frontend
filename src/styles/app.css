@@ -119,7 +119,7 @@
 .topbar {
   position: sticky; top: 0; z-index: 30; height: var(--topbar-h);
   display: flex; align-items: center; gap: 14px; padding: 0 26px;
-  background: rgba(10,12,16,0.72); backdrop-filter: blur(12px);
+  background: var(--topbar-bg); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 .topbar .crumbs { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-2); min-width: 0; }
@@ -216,9 +216,10 @@
 }
 .reader .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
 .reader .callout b { color: var(--text); }
-.reader .formula {
-  font-family: var(--font-mono); font-size: 13.5px; background: var(--bg-ink); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 16px 18px; margin: 16px 0; color: var(--text); overflow-x: auto; line-height: 1.7;
+.formula {
+  font-family: var(--font-mono); font-size: 13.5px; background: var(--code-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; margin: 16px 0; color: var(--code-text); overflow-x: auto; line-height: 1.7;
+  white-space: pre;
 }
 
 /* ───────────────────────── Architecture canvas ────────────────────── */
@@ -291,6 +292,30 @@
 .finding.info svg { color: var(--text-3); }
 .model-note { font-size: 11px; color: var(--text-3); line-height: 1.5; margin-top: 12px; font-family: var(--font-mono); }
 
+/* Properties panel */
+.prop-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.prop-label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+.prop-row { display: flex; gap: 8px; margin-top: 10px; }
+.prop-conns { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.prop-conn { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text-2); background: var(--bg-2); border-radius: var(--radius-sm); padding: 7px 10px; }
+.prop-conn button { background: none; border: 0; color: var(--text-3); display: grid; place-items: center; }
+.prop-conn button:hover { color: var(--rose); }
+.prop-tip { font-size: 12px; color: var(--text-2); line-height: 1.5; margin-top: 12px; padding: 10px 12px; border-left: 2px solid var(--accent); background: var(--accent-softer); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.versions { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.version { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-1); text-align: left; transition: border-color var(--transition); }
+.version:hover { border-color: var(--border-accent); }
+.version b { font-size: 12.5px; font-weight: 550; display: block; }
+.version small { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); }
+.version svg { color: var(--text-3); flex-shrink: 0; }
+
+/* Validation & simulation (full-width) */
+.hld-val { margin-top: 16px; }
+.val-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.val-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; margin-top: 16px; }
+.val-metrics { }
+.val-findings { display: flex; flex-direction: column; gap: 7px; }
+@media (max-width: 760px) { .val-grid { grid-template-columns: 1fr; gap: 16px; } }
+
 /* ───────────────────────── Capacity calculator ────────────────────── */
 .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .calc-field { margin-bottom: 15px; }
@@ -298,7 +323,7 @@
 .calc-field .row { display: flex; align-items: center; gap: 10px; }
 .calc-field input[type=range] { flex: 1; accent-color: var(--accent); }
 .calc-field input[type=number], .input {
-  background: var(--bg-ink); border: 1px solid var(--border-2); border-radius: var(--radius-sm);
+  background: var(--field-bg); border: 1px solid var(--border-2); border-radius: var(--radius-sm);
   color: var(--text); padding: 9px 11px; font-family: var(--font-mono); font-size: 13px; width: 100%;
 }
 .calc-field .val { font-family: var(--font-mono); font-size: 13px; color: var(--accent-ink); min-width: 90px; text-align: right; }
@@ -317,7 +342,7 @@
 /* ───────────────────────── Landing ────────────────────────────────── */
 .lp { color: var(--text); }
 .lp-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 16px 30px;
-  background: rgba(10,12,16,0.7); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  background: var(--nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
 .lp-nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; letter-spacing: -0.03em; }
 .lp-nav .mark { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(140deg, var(--accent), var(--accent-2)); display: grid; place-items: center; color: #fff; box-shadow: var(--shadow-accent); }
 .lp-nav .links { display: flex; gap: 6px; margin-left: 18px; }
@@ -398,7 +423,7 @@
 .field .inp { position: relative; display: flex; align-items: center; }
 .field .inp svg { position: absolute; left: 12px; color: var(--text-3); pointer-events: none; }
 .field .inp input {
-  width: 100%; background: var(--bg-ink); border: 1px solid var(--border-2); border-radius: var(--radius-sm);
+  width: 100%; background: var(--field-bg); border: 1px solid var(--border-2); border-radius: var(--radius-sm);
   color: var(--text); padding: 11px 12px 11px 38px; font-size: 14px; transition: border-color var(--transition);
 }
 .field .inp input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }

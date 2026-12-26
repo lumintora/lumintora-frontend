@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import Logo from './Logo'
+import ThemeToggle from './ThemeToggle'
 import {
   LayoutGrid, Network, Boxes, BrainCircuit, FlaskConical, Swords, LineChart,
   Menu, X, LogOut, User, Settings, ChevronRight, Flame,
@@ -121,6 +122,7 @@ export default function AppShell({ children, crumbs = [] }) {
             ))}
           </div>
           <div className="spacer" />
+          <ThemeToggle />
           <UserMenu />
         </header>
         <main className="shell-main animate-fade">{children}</main>

@@ -1,48 +1,40 @@
 // ════════════════════════════════════════════════════════════
-//  Lumintora — single engineering-workspace palette.
-//  The product renders in one cohesive graphite theme; applyTheme
-//  re-asserts the accent family on :root so the forced ThemeController
-//  stays in lock-step with index.css (no per-user recolouring).
+//  Lumintora theme = one brand violet (#7140ff, from the logo),
+//  rendered in a dark (default) or light mode. Mode is a single
+//  attribute on <html>; all tokens live in index.css so a toggle
+//  is just an attribute flip. Persisted across reloads.
 // ════════════════════════════════════════════════════════════
 
-const STORAGE_KEY = 'lumintora_theme'
+const KEY = 'lumintora_mode'
 
-export const THEMES = [
-  {
-    id: 'graphite',
-    name: 'Graphite',
-    blurb: 'Dark graphite with the Lumintora violet accent (#7140ff).',
-    accent: '#7140ff', accentHover: '#5e2cf0', accent2: '#8b6bff', accentInk: '#b7a4ff',
-  },
-]
-
-export const DEFAULT_THEME = 'graphite'
-export const getTheme = () => THEMES[0]
-
-// Apply the engineering palette. Values mirror :root in index.css so a route
-// change can never reintroduce the old brutalist shadow or violet gradient.
-export function applyTheme() {
-  const t = THEMES[0]
-  const root = document.documentElement
-  const set = (k, v) => root.style.setProperty(k, v)
-
-  set('--accent', t.accent)
-  set('--accent-hover', t.accentHover)
-  set('--accent-2', t.accent2)
-  set('--accent-ink', t.accentInk)
-  set('--accent-soft', 'rgba(113,64,255,0.14)')
-  set('--accent-softer', 'rgba(113,64,255,0.08)')
-  set('--accent-border', 'rgba(113,64,255,0.32)')
-  set('--border-accent', 'rgba(113,64,255,0.36)')
-  set('--accent-glow', 'rgba(113,64,255,0.30)')
-  set('--grad', `linear-gradient(135deg, ${t.accent}, ${t.accent})`)
-  set('--grad-deep', `linear-gradient(135deg, ${t.accentHover}, ${t.accentHover})`)
-  set('--shadow-accent', '0 10px 34px -12px rgba(113,64,255,0.30)')
-
-  root.setAttribute('data-theme', t.id)
-  return t
+export function getMode() {
+  try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark' } catch { return 'dark' }
 }
 
-export function saveTheme() { try { localStorage.setItem(STORAGE_KEY, DEFAULT_THEME) } catch {} ; return applyTheme() }
-export function loadTheme() { return applyTheme() }
-export const getSavedThemeId = () => DEFAULT_THEME
+export function applyMode(mode) {
+  const m = mode === 'light' ? 'light' : 'dark'
+  const root = document.documentElement
+  root.setAttribute('data-mode', m)
+  root.style.colorScheme = m
+  return m
+}
+
+export function setMode(mode) {
+  try { localStorage.setItem(KEY, mode === 'light' ? 'light' : 'dark') } catch {}
+  return applyMode(mode)
+}
+
+export function toggleMode() {
+  return setMode(getMode() === 'dark' ? 'light' : 'dark')
+}
+
+// Apply the saved mode. Called once on mount and idempotently per route.
+export function applyTheme() { return applyMode(getMode()) }
+
+// Back-compat exports (unused UI relies on these names existing).
+export const DEFAULT_THEME = 'graphite'
+export const getSavedThemeId = () => 'graphite'
+export const THEMES = [{ id: 'graphite', name: 'Graphite', accent: '#7140ff' }]
+export const getTheme = () => THEMES[0]
+export const saveTheme = () => applyTheme()
+export const loadTheme = () => applyTheme()

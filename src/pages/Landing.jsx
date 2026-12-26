@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { topicCount, readyCount, SECTIONS } from '../lib/hld'
 import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
 import '../styles/app.css'
 
 // A static, clearly-labelled preview of the architecture canvas — marketing
@@ -76,6 +77,7 @@ export default function Landing() {
           <a href="#how">How it works</a>
         </div>
         <div className="spacer" />
+        <ThemeToggle />
         <Link to="/login" className="btn btn-ghost btn-sm">Sign in</Link>
         <Link to="/register" className="btn btn-primary btn-sm">Get started</Link>
       </nav>
