@@ -55,18 +55,20 @@ export default function Landing() {
 
   return (
     <div className="lp">
-      <nav className="lp-nav">
-        <Link to="/" className="brand" aria-label="Lumintora"><Logo size={26} dark="var(--text-2)" surface="var(--bg)" /></Link>
-        <div className="links"><a href="#workspaces">Workspaces</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
-        <div className="spacer" />
-        <ThemeToggle />
-        <Link to="/login" className="btn btn-ghost btn-sm">Sign in</Link>
-        <Link to="/register" className="btn btn-primary btn-sm">Get started</Link>
+      <nav className="lz-nav">
+        <div className="lz-nav-inner">
+          <Link to="/" className="brand" aria-label="Lumintora"><Logo size={26} dark="var(--text-2)" surface="var(--bg)" /></Link>
+          <div className="links"><a href="#workspaces">Workspaces</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
+          <div className="spacer" />
+          <ThemeToggle />
+          <Link to="/login" className="btn btn-ghost btn-sm">Sign in</Link>
+          <Link to="/register" className="btn btn-primary btn-sm">Get started</Link>
+        </div>
       </nav>
 
-      <div className="lp-wrap">
+      <div className="lz-wrap">
         {/* Asymmetric hero: editorial copy + live product */}
-        <header className="lp-hero2">
+        <header className="lz-hero2">
           <div className="copy">
             <span className="eyebrow"><span className="chip accent"><Gauge size={12} /> Precision engineering atelier</span></span>
             <h1>Engineering Systems.<br /><span className="hl">Not Memorizing Answers.</span></h1>
@@ -85,20 +87,20 @@ export default function Landing() {
         </header>
 
         {/* Interactive tabbed showcase */}
-        <section className="lp-show" id="workspaces">
-          <div className="lp-show-head">
+        <section className="lz-show" id="workspaces">
+          <div className="lz-show-head">
             <h2>One environment. Five workspaces.</h2>
             <p className="sub">Switch between the real surfaces — each is interactive, and graded the same honest way.</p>
-            <div className="lp-tabs">
+            <div className="lz-tabs">
               {TABS.map(t => (
-                <button key={t.id} className={`lp-tab ${t.id === tab ? 'active' : ''}`} onClick={() => setTab(t.id)}>
+                <button key={t.id} className={`lz-tab ${t.id === tab ? 'active' : ''}`} onClick={() => setTab(t.id)}>
                   <t.Icon size={15} /> {t.tag}
                 </button>
               ))}
             </div>
           </div>
-          <div className="lp-show-body">
-            <div className="lp-show-copy">
+          <div className="lz-show-body">
+            <div className="lz-show-copy">
               <span className="chip" style={{ color: active.c, marginBottom: 14 }}><active.Icon size={13} /> {active.tag}</span>
               <h3>{active.title}</h3>
               <p>{active.desc}</p>
@@ -110,11 +112,11 @@ export default function Landing() {
         </section>
 
         {/* Comparison */}
-        <section className="lp-sec">
+        <section className="lz-sec">
           <h2>Why it sticks.</h2>
           <p className="sub">The difference between recognising an answer and being able to build the system.</p>
-          <div className="lp-compare">
-            <div className="lp-comp">
+          <div className="lz-compare">
+            <div className="lz-comp">
               <h4><X size={16} color="var(--rose)" /> Interview-prep platforms</h4>
               <ul>
                 <li><X size={15} color="var(--rose)" /> Memorise patterns and recall canned answers</li>
@@ -123,7 +125,7 @@ export default function Landing() {
                 <li><X size={15} color="var(--rose)" /> Skills evaporate the week after the interview</li>
               </ul>
             </div>
-            <div className="lp-comp good">
+            <div className="lz-comp good">
               <h4><Sparkles size={16} color="var(--accent-ink)" /> Lumintora</h4>
               <ul>
                 <li><Check size={15} color="var(--green)" /> Design, implement and operate real systems</li>
@@ -136,13 +138,13 @@ export default function Landing() {
         </section>
 
         {/* Lifecycle timeline */}
-        <section className="lp-sec" id="how">
+        <section className="lz-sec" id="how">
           <h2>The challenge lifecycle.</h2>
           <p className="sub">Every challenge runs the loop a real design review runs.</p>
-          <div className="lp-tl">
+          <div className="lz-tl">
             {STEPS.map(s => (
-              <div key={s.n} className="lp-tl-step">
-                <div className="lp-tl-num">{s.n}</div>
+              <div key={s.n} className="lz-tl-step">
+                <div className="lz-tl-num">{s.n}</div>
                 <h4>{s.title}</h4>
                 <p>{s.desc}</p>
               </div>
@@ -151,9 +153,9 @@ export default function Landing() {
         </section>
 
         {/* FAQ */}
-        <section className="lp-sec" id="faq">
+        <section className="lz-sec" id="faq">
           <h2 style={{ textAlign: 'center' }}>Questions, answered.</h2>
-          <div className="lp-faq">
+          <div className="lz-faq">
             {FAQ.map((f, i) => (
               <details key={i} open={i === 0}>
                 <summary>{f.q} <Plus size={18} className="ic" /></summary>
@@ -163,7 +165,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="lp-cta">
+        <section className="lz-cta">
           <h2>Design your first system in minutes.</h2>
           <p>Open the architecture canvas, lay out a URL shortener for 50,000 requests a second, and see how your design holds up.</p>
           <div className="acts">
@@ -173,8 +175,8 @@ export default function Landing() {
         </section>
       </div>
 
-      <footer className="lp-foot2">
-        <div className="lp-wrap">
+      <footer className="lz-foot2">
+        <div className="lz-wrap">
           <div className="cols">
             <div className="about">
               <Logo size={24} dark="var(--text-2)" surface="var(--bg)" />
