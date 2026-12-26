@@ -189,6 +189,20 @@
 .meter > i { display: block; height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 .meter.thin { height: 5px; }
 
+/* ───────────────────────── Overview hub ───────────────────────────── */
+.hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+.hub-card { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 18px; overflow: hidden; }
+.hub-card .hub-ico { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; box-shadow: var(--edge-top); }
+.hub-card .hub-body { flex: 1; min-width: 0; }
+.hub-card h3 { font-size: 15.5px; display: flex; align-items: center; gap: 8px; }
+.hub-card p { color: var(--text-2); font-size: 13px; line-height: 1.5; margin-top: 5px; }
+.hub-card .hub-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); margin-top: 11px; display: flex; align-items: center; gap: 7px; }
+.hub-card .hub-arrow { color: var(--text-3); transition: transform var(--transition), color var(--transition); flex-shrink: 0; align-self: center; }
+.hub-card:hover .hub-arrow { color: var(--accent-ink); transform: translateX(3px); }
+.hub-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+.ov-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 28px 0 14px; }
+.ov-sub h2 { font-size: 17px; }
+
 /* ───────────────────────── Curriculum ─────────────────────────────── */
 .curr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .curr-card { display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
