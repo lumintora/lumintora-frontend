@@ -8,11 +8,11 @@
 const KEY = 'lumintora_mode'
 
 export function getMode() {
-  try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark' } catch { return 'dark' }
+  try { return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light' } catch { return 'light' }
 }
 
 export function applyMode(mode) {
-  const m = mode === 'light' ? 'light' : 'dark'
+  const m = mode === 'dark' ? 'dark' : 'light'
   const root = document.documentElement
   root.setAttribute('data-mode', m)
   root.style.colorScheme = m
