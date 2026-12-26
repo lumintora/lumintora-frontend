@@ -33,8 +33,6 @@ const TABS = [
     items: ['Warm-up → Interview → Senior', 'Per-competency scoring', 'An explanation after every call'] },
 ]
 
-const TICKER = ['URL shortener', 'Rate limiter', 'RAG pipeline', 'Cache stampede', 'Payment idempotency', 'Multi-region failover', 'Queue backlog', 'Elevator system']
-
 const STEPS = [
   { n: '1', title: 'Read the brief', desc: 'Requirements and non-functional targets stated as numbers you can design against.' },
   { n: '2', title: 'Estimate capacity', desc: 'Turn the traffic figure into servers, storage and bandwidth with defensible arithmetic.' },
@@ -57,16 +55,6 @@ export default function Landing() {
 
   return (
     <div className="lp">
-      <div className="lp-ticker">
-        <div className="track">
-          {[0, 1].map(dup => (
-            <span key={dup} style={{ display: 'inline-flex' }}>
-              {TICKER.map((t, i) => <span key={`${dup}-${i}`}><span className="dot">◆</span> Build: {t}</span>)}
-            </span>
-          ))}
-        </div>
-      </div>
-
       <nav className="lp-nav">
         <Link to="/" className="brand" aria-label="Lumintora"><Logo size={26} dark="var(--text-2)" surface="var(--bg)" /></Link>
         <div className="links"><a href="#workspaces">Workspaces</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
@@ -98,11 +86,9 @@ export default function Landing() {
 
         {/* Interactive tabbed showcase */}
         <section className="lp-show" id="workspaces">
-          <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <h2 style={{ fontSize: 'clamp(26px,4vw,36px)', letterSpacing: '-0.03em' }}>One environment. Five workspaces.</h2>
-            <p className="sub" style={{ margin: '12px auto 0' }}>Switch between the real surfaces — each is interactive, and graded the same honest way.</p>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div className="lp-show-head">
+            <h2>One environment. Five workspaces.</h2>
+            <p className="sub">Switch between the real surfaces — each is interactive, and graded the same honest way.</p>
             <div className="lp-tabs">
               {TABS.map(t => (
                 <button key={t.id} className={`lp-tab ${t.id === tab ? 'active' : ''}`} onClick={() => setTab(t.id)}>

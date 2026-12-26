@@ -20,16 +20,17 @@ function Frame({ caption, accent = 'var(--accent)', children, height = 300 }) {
 
 export function CanvasViz() {
   const nodes = [
-    { x: 12, y: 50, icon: User, label: 'Client', c: '#8b6bff' },
-    { x: 37, y: 22, icon: Cloud, label: 'CDN', c: '#4ac2e0' },
-    { x: 37, y: 78, icon: Server, label: 'API', c: '#7140ff' },
-    { x: 65, y: 30, icon: Zap, label: 'Cache', c: '#e3b341' },
-    { x: 65, y: 72, icon: Database, label: 'Postgres', c: '#5fd0a0' },
+    { x: 13, y: 46, icon: User, label: 'Client', c: '#8b6bff' },
+    { x: 40, y: 20, icon: Cloud, label: 'CDN', c: '#4ac2e0' },
+    { x: 40, y: 72, icon: Server, label: 'API', c: '#7140ff' },
+    { x: 72, y: 30, icon: Zap, label: 'Cache', c: '#e3b341' },
+    { x: 72, y: 66, icon: Database, label: 'Postgres', c: '#5fd0a0' },
   ]
   const edges = [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4]]
   return (
-    <Frame caption="url-shortener · deterministic grade" accent="var(--accent)">
-      <div className="lp-canvas-field">
+    <div className="lp-visual" style={{ '--vc': 'var(--accent)' }}>
+      <div className="lp-visual-bar"><span className="d" /><span className="d" /><span className="d" /><span className="cap">url-shortener · deterministic grade</span></div>
+      <div className="lp-canvas-field" style={{ position: 'relative', height: 250 }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
           {edges.map(([a, b], i) => <line key={`e${i}`} x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} stroke="var(--text-3)" strokeWidth="0.35" />)}
           {edges.map(([a, b], i) => <line key={`f${i}`} className="lp-flow" x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} style={{ animationDelay: `${i * 0.18}s` }} />)}
@@ -39,9 +40,9 @@ export function CanvasViz() {
             <span className="ic" style={{ background: `color-mix(in srgb, ${n.c} 22%, var(--code-bg))`, color: n.c }}><n.icon size={12} /></span>{n.label}
           </div>
         ))}
-        <div className="lp-verdict"><span className="chip green"><Check size={11} /> 90k RPS</span><span className="chip green">38ms p99</span><span className="chip green">99.95%</span></div>
       </div>
-    </Frame>
+      <div className="lp-status"><span className="s-lab">Graded</span><span className="chip green"><Check size={11} /> 90k RPS</span><span className="chip green">38 ms p99</span><span className="chip green">99.95%</span></div>
+    </div>
   )
 }
 
