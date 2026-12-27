@@ -77,6 +77,14 @@ add('/interview', 'Top MNC LLD & HLD Interview Questions with Solutions | Lumint
   'The design questions actually asked at top companies, worked through the way an interviewer wants to hear them.',
   '', 0.9, 'weekly')
 
+add('/blog', 'Blog — engineering write-ups by the community | Lumintora',
+  'Read and publish engineering blog posts — system design, LLD, AI/ML and interview experiences. Every profile can write and publish, free.',
+  'Engineering write-ups', 'Read what the community is building and learning — and publish your own.', '', 0.7)
+
+add('/hackathons', 'Hackathons — free to host for colleges & corporates | Lumintora',
+  'Discover and host hackathons. Free for colleges, and open to corporates — post your hackathon, reach engineers, and manage it in one place.',
+  'Hackathons', 'Discover hackathons from colleges and companies — and host your own, free.', '', 0.7)
+
 add('/lld/workshop', 'LLD Class Designer — Practice Object-Oriented Design | Lumintora',
   'Practise low-level design in a live class designer: model classes, fields and relationships, then get a deterministic SOLID / object-modelling critique. Free, no sign-in.',
   'LLD class designer', 'Model a design and get an instant SOLID critique.', '', 0.6)

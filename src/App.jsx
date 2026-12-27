@@ -16,6 +16,12 @@ import LldWorkshop from './pages/lld/LldWorkshop'
 import AiSystems from './pages/AiSystems'
 import InterviewHome from './pages/interview/InterviewHome'
 import InterviewQuestion from './pages/interview/InterviewQuestion'
+import Blog from './pages/community/Blog'
+import BlogView from './pages/community/BlogView'
+import BlogEditor from './pages/community/BlogEditor'
+import Hackathons from './pages/community/Hackathons'
+import HackathonView from './pages/community/HackathonView'
+import HackathonHost from './pages/community/HackathonHost'
 import EngineeringLabs from './pages/EngineeringLabs'
 import DesignArena from './pages/DesignArena'
 import Progress from './pages/Progress'
@@ -87,6 +93,12 @@ export default function App() {
           <Route path="/ai-systems" element={<AiSystems />} />
           <Route path="/interview" element={<InterviewHome />} />
           <Route path="/interview/:kind/:slug" element={<InterviewQuestion />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/new" element={<ProtectedRoute><BlogEditor /></ProtectedRoute>} />
+          <Route path="/blog/:slug" element={<BlogView />} />
+          <Route path="/hackathons" element={<Hackathons />} />
+          <Route path="/hackathons/host" element={<ProtectedRoute><HackathonHost /></ProtectedRoute>} />
+          <Route path="/hackathons/:slug" element={<HackathonView />} />
 
           {/* Account / stateful surfaces — sign-in required */}
           <Route path="/overview" element={<ProtectedRoute><Overview /></ProtectedRoute>} />

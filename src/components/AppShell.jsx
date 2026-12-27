@@ -6,6 +6,7 @@ import ThemeToggle from './ThemeToggle'
 import {
   LayoutGrid, Network, Boxes, BrainCircuit, FlaskConical, Swords, LineChart,
   Menu, X, LogOut, User, Settings, ChevronRight, Flame, FileQuestion,
+  Newspaper, Trophy,
 } from 'lucide-react'
 import '../styles/app.css'
 
@@ -16,6 +17,9 @@ const NAV = [
   { to: '/lld',         icon: Boxes,         label: 'LLD Workshop' },
   { to: '/ai-systems',  icon: BrainCircuit,  label: 'AI/ML Systems' },
   { to: '/interview',   icon: FileQuestion,  label: 'Interview Questions' },
+  { section: 'Community' },
+  { to: '/blog',        icon: Newspaper,     label: 'Blog' },
+  { to: '/hackathons',  icon: Trophy,        label: 'Hackathons' },
   { section: 'Workspace' },
   { to: '/overview',    icon: LayoutGrid,    label: 'Overview' },
   { section: 'Practice' },
@@ -157,6 +161,8 @@ function ShellFooter() {
           <Link to="/lld">LLD</Link>
           <Link to="/ai-systems">AI/ML</Link>
           <Link to="/interview">Interview</Link>
+          <Link to="/blog">Blog</Link>
+          <Link to="/hackathons">Hackathons</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
         </nav>

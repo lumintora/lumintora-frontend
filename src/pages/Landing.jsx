@@ -56,7 +56,7 @@ export default function Landing() {
         <div className="lz-nav-inner">
           <Link to="/" className="brand" aria-label="Lumintora"><Logo size={26} dark="var(--text-2)" surface="var(--bg)" /></Link>
           <div className="links">
-            <Link to="/hld">HLD</Link><Link to="/lld">LLD</Link><Link to="/ai-systems">AI/ML</Link><Link to="/interview">Interview Qs</Link>
+            <Link to="/hld">HLD</Link><Link to="/lld">LLD</Link><Link to="/ai-systems">AI/ML</Link><Link to="/interview">Interview</Link><Link to="/blog">Blog</Link><Link to="/hackathons">Hackathons</Link>
           </div>
           <div className="spacer" />
           <ThemeToggle />
@@ -205,7 +205,7 @@ export default function Landing() {
               <p>Learn to design systems, not memorize answers. HLD, LLD and AI/ML system design — free and open.</p>
             </div>
             <div><h5>Learn</h5><Link to="/hld">HLD Studio</Link><Link to="/lld">LLD Workshop</Link><Link to="/ai-systems">AI/ML Systems</Link><Link to="/interview">Interview Questions</Link></div>
-            <div><h5>Practice</h5><Link to="/lld/workshop">Class designer</Link><Link to="/hld/canvas">Architecture canvas</Link></div>
+            <div><h5>Community</h5><Link to="/blog">Blog</Link><Link to="/hackathons">Hackathons</Link><Link to="/lld/workshop">Class designer</Link><Link to="/hld/canvas">Architecture canvas</Link></div>
             <div><h5>Account</h5><Link to="/login">Sign in</Link><Link to="/register">Create account</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div>
           </div>
           <div className="bar"><span>© {new Date().getFullYear()} Lumintora</span><span>Engineering systems, not answers.</span></div>

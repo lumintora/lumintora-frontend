@@ -100,4 +100,20 @@ export const api = {
   forgeInterviewStart: (topicKey) => request('/api/v1/forge/interview/start', { method: 'POST', body: JSON.stringify({ topic_key: topicKey || '' }) }),
   forgeInterviewReply: (id, message) => request(`/api/v1/forge/interview/${id}/reply`, { method: 'POST', body: JSON.stringify({ message }) }),
   forgeInterviewFinish: (id, delivery) => request(`/api/v1/forge/interview/${id}/finish`, { method: 'POST', body: JSON.stringify({ delivery: delivery || null }) }),
+
+  // Community blog — every profile can write & publish
+  listBlog: () => request('/api/v1/blog'),
+  getBlog: (slug) => request(`/api/v1/blog/${encodeURIComponent(slug)}`),
+  myBlog: () => request('/api/v1/me/blog'),
+  createBlog: (data) => request('/api/v1/blog', { method: 'POST', body: JSON.stringify(data) }),
+  updateBlog: (slug, data) => request(`/api/v1/blog/${encodeURIComponent(slug)}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteBlog: (slug) => request(`/api/v1/blog/${encodeURIComponent(slug)}`, { method: 'DELETE' }),
+
+  // Hackathons — free for colleges & corporates to host
+  listHackathons: () => request('/api/v1/hackathons'),
+  getHackathon: (slug) => request(`/api/v1/hackathons/${encodeURIComponent(slug)}`),
+  myHackathons: () => request('/api/v1/me/hackathons'),
+  createHackathon: (data) => request('/api/v1/hackathons', { method: 'POST', body: JSON.stringify(data) }),
+  updateHackathon: (slug, data) => request(`/api/v1/hackathons/${encodeURIComponent(slug)}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteHackathon: (slug) => request(`/api/v1/hackathons/${encodeURIComponent(slug)}`, { method: 'DELETE' }),
 }
