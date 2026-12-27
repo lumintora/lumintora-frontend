@@ -48,6 +48,12 @@ Lumintora teaches engineers to *design systems*, not memorize answers. Content i
 - [Design a Chat System (WhatsApp / Messenger)](https://www.lumintora.in/interview/hld/chat-system/): Real-time 1:1 and group messaging with delivery/read receipts, presence and offline delivery.
 - [Design a Distributed Rate Limiter](https://www.lumintora.in/interview/hld/rate-limiter/): Throttle requests per client across a fleet of servers using a shared, consistent counter.
 - [Design a Video Platform (YouTube / Netflix)](https://www.lumintora.in/interview/hld/video-streaming/): Upload, transcode, store and stream video to millions with adaptive bitrate and global reach.
+- [Design Uber / Lyft (ride-hailing)](https://www.lumintora.in/interview/hld/uber/): Match riders to nearby drivers in real time using a geospatial index.
+- [Design a Web Crawler](https://www.lumintora.in/interview/hld/web-crawler/): Crawl billions of pages politely, dedup, and keep content fresh.
+- [Design Search Autocomplete (typeahead)](https://www.lumintora.in/interview/hld/typeahead/): Sub-50ms prefix suggestions, ranked by popularity, at huge query volume.
+- [Design Dropbox / Google Drive](https://www.lumintora.in/interview/hld/dropbox/): Sync and share files across devices with chunking, dedup and conflict handling.
+- [Design a Distributed Cache](https://www.lumintora.in/interview/hld/distributed-cache/): A horizontally-scaled, highly-available in-memory cache (think Redis/Memcached).
+- [Design a Payment System](https://www.lumintora.in/interview/hld/payment-system/): Move money correctly: idempotency, a double-entry ledger, and exactly-once semantics.
 
 ## About
 - Site: https://www.lumintora.in/

@@ -1017,6 +1017,256 @@ class Game {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+const UBER = {
+  kind: 'hld', slug: 'uber', title: 'Design Uber / Lyft (ride-hailing)',
+  companies: ['Uber', 'Lyft', 'Amazon'], difficulty: 'hard', minutes: 28, status: 'ready',
+  summary: 'Match riders to nearby drivers in real time using a geospatial index.',
+  sections: [
+    { h: 'Requirements', body: [
+      { h3: 'Functional' },
+      { ul: [
+        'Drivers continuously publish their location; riders request a ride from a pickup point.',
+        'Match a request to a suitable **nearby** driver; track the trip through its lifecycle.',
+        'Live location + ETA for both sides during the trip.',
+      ]},
+      { h3: 'Non-functional' },
+      { ul: ['Low-latency matching; high availability; handle dense cities (many drivers in a small area).'] },
+    ]},
+    { h: 'Back-of-the-envelope', body: [
+      { table: { cols: ['Quantity', 'Estimate'], rows: [
+        ['Active drivers', '1–3M concurrent'],
+        ['Location pings', 'every 4s → ~hundreds of thousands/sec'],
+        ['Ride requests', 'tens of thousands/sec at peak'],
+      ]}},
+      { p: 'The location write volume is the pressure point — ingest must be cheap, and "find drivers near X" must be O(small).' },
+    ]},
+    { h: 'The crux: geospatial matching', body: [
+      { p: 'Scanning every driver to find who’s near a rider is O(N) — impossible at city scale. Index drivers by **location cell**:' },
+      { ul: [
+        '**Geohash / S2 / QuadTree** — divide the map into cells; a driver’s current cell is a short string key.',
+        'Keep a map `cell → set of driver_ids` in an in-memory store (Redis). A driver ping updates its cell membership.',
+        'To find nearby drivers, read the rider’s cell plus the 8 neighbouring cells — a handful of O(1) lookups, not a scan.',
+      ]},
+      { callout: 'This "bucket drivers into geo cells, query a few cells" idea is the heart of the answer. Geohash/S2 turn “near me” into a key lookup. Choose cell size so a typical cell holds a manageable number of drivers.' },
+    ]},
+    { h: 'Architecture', body: [
+      { num: [
+        'Driver app → **Location service**: ingests pings, updates the driver’s cell in the geo-index (Redis) and last-known location.',
+        'Rider requests a ride → **Matching service**: looks up nearby cells, ranks candidate drivers (distance, ETA, rating), and dispatches an offer.',
+        'Offers go out over a **persistent connection** (WebSocket) / push; on accept, the **Trip service** creates the trip; on reject/timeout, offer the next driver.',
+        'During the trip, location updates stream both ways; an **ETA/Maps service** computes routes and arrival times.',
+      ]},
+    ]},
+    { h: 'Deep-dives / follow-ups', body: [
+      { ul: [
+        '*Ping frequency vs cost* → ~4s balances freshness against write load; adapt by speed/road.',
+        '*Dispatch strategy* → nearest isn’t always best; consider ETA, direction, driver acceptance rate; retry on decline with a timeout.',
+        '*Surge pricing* → per-cell supply/demand ratio drives a multiplier.',
+        '*Hot cities* → shard the geo-index by region; cells keep each shard’s queries local.',
+        '*Consistency* → driver location is best-effort/eventually consistent; the trip record is the source of truth and must be durable.',
+      ]},
+    ]},
+  ],
+}
+
+const WEB_CRAWLER = {
+  kind: 'hld', slug: 'web-crawler', title: 'Design a Web Crawler',
+  companies: ['Google', 'Amazon', 'Bloomberg'], difficulty: 'hard', minutes: 24, status: 'ready',
+  summary: 'Crawl billions of pages politely, dedup, and keep content fresh.',
+  sections: [
+    { h: 'Requirements', body: [
+      { ul: [
+        'Start from seed URLs, fetch pages, extract links, and keep going — to billions of pages.',
+        'Be **polite**: respect `robots.txt` and per-domain rate limits.',
+        '**Dedup** URLs and content; **re-crawl** to keep the index fresh; be fault-tolerant and distributed.',
+      ]},
+    ]},
+    { h: 'Components', body: [
+      { ul: [
+        '**URL frontier** — the queue of URLs to fetch; the brain of the crawler. It enforces priority (importance/freshness) and politeness (per-host rate).',
+        '**Fetchers** — a pool of workers that download pages (DNS, HTTP), honouring robots.txt.',
+        '**Parser / extractor** — pulls links and content; normalises URLs.',
+        '**Dedup** — "seen URL?" and "seen content?" checks.',
+        '**Storage** — raw pages (object store) + metadata; **Scheduler** — decides when to re-crawl.',
+      ]},
+    ]},
+    { h: 'The two things people get wrong', body: [
+      { h3: 'Politeness' },
+      { p: 'Hammering one domain gets you banned and is abusive. The frontier is typically **two layers**: a front queue set for priority, and a back queue set where each back queue maps to a single host — a worker pulls from a host queue only after a politeness delay, so one host is never fetched concurrently or too fast.' },
+      { h3: 'Dedup at scale' },
+      { p: 'You can’t keep billions of URLs in a hash set in memory. Use a **Bloom filter** (or a sharded on-disk "URL seen" store) for the URL set — O(1), tiny memory, with a tunable false-positive rate. For content dedup, hash the normalised page (or use SimHash for near-duplicates).' },
+      { warn: 'Watch for crawler traps: infinite calendars, session-id URLs, spider webs. Cap depth/pages per domain and normalise URLs aggressively.' },
+    ]},
+    { h: 'Deep-dives / follow-ups', body: [
+      { ul: [
+        '*Distributed frontier* → shard by domain hash so politeness state for a host lives on one node.',
+        '*Freshness* → prioritise re-crawl by change rate (news > static pages); adaptive scheduling.',
+        '*robots.txt* → cache per host with a TTL; fetch before crawling a new domain.',
+        '*Dynamic pages* → a headless-render tier for JS-heavy sites (expensive, used selectively).',
+      ]},
+    ]},
+  ],
+}
+
+const TYPEAHEAD = {
+  kind: 'hld', slug: 'typeahead', title: 'Design Search Autocomplete (typeahead)',
+  companies: ['Google', 'Meta', 'Amazon'], difficulty: 'medium', minutes: 20, status: 'ready',
+  summary: 'Sub-50ms prefix suggestions, ranked by popularity, at huge query volume.',
+  sections: [
+    { h: 'Requirements', body: [
+      { ul: [
+        'As the user types a prefix, return the **top-k** most relevant completions.',
+        'Must be **fast** (tens of ms) and reflect what’s **popular / trending**.',
+        'Read-heavy; suggestions can lag reality by minutes — eventual freshness is fine.',
+      ]},
+    ]},
+    { h: 'The data structure: a trie with cached top-k', body: [
+      { p: 'A **trie** (prefix tree) maps a prefix to the node where all completions branch below. The naive version walks the subtree on every keystroke — too slow. The fix: **precompute and store the top-k completions at every node**, so answering a prefix is a single node lookup + return its cached list.' },
+      { callout: 'Trie + top-k-cached-per-node is the canonical answer. Reads become O(prefix length); ranking work moves offline.' },
+    ]},
+    { h: 'How the data gets there', body: [
+      { num: [
+        'Search queries stream into a log (**Kafka**).',
+        'An offline pipeline **aggregates frequencies** over a window (e.g. last 7 days, weighted toward recent).',
+        'A builder **constructs the trie** with top-k per node and ships it to the serving tier (immutable snapshot, swapped atomically).',
+        'Serving nodes hold the trie **in memory**; a request walks to the prefix node and returns its top-k.',
+      ]},
+    ]},
+    { h: 'Scaling & deep-dives', body: [
+      { ul: [
+        '**Shard** the trie by first letter(s) / prefix range; replicate each shard for read throughput and HA.',
+        '*Rebuild cadence* → trending terms need frequent rebuilds; do incremental updates for hot prefixes.',
+        '*Client side* → debounce keystrokes, cache results, and only query every N ms.',
+        '*Personalisation / spell-correction* → blend a personal trie or edit-distance candidates into the ranking.',
+      ]},
+    ]},
+  ],
+}
+
+const DROPBOX = {
+  kind: 'hld', slug: 'dropbox', title: 'Design Dropbox / Google Drive',
+  companies: ['Dropbox', 'Google', 'Microsoft'], difficulty: 'hard', minutes: 26, status: 'ready',
+  summary: 'Sync and share files across devices with chunking, dedup and conflict handling.',
+  sections: [
+    { h: 'Requirements', body: [
+      { ul: [
+        'Upload, download and **sync** files across a user’s devices; share with others.',
+        'Handle **large files** and flaky networks efficiently; keep **versions**.',
+        'Changes on one device appear on the others quickly.',
+      ]},
+    ]},
+    { h: 'The key idea: split metadata from blocks', body: [
+      { p: 'Don’t treat a file as one blob. Split every file into **chunks** (e.g. 4 MB, ideally content-defined). Then the system has two planes:' },
+      { ul: [
+        '**Block storage** — the chunks themselves, content-addressed by hash, in object storage (S3). Identical chunks are stored once (**dedup**).',
+        '**Metadata service** — the file tree, versions, and the ordered list of chunk hashes that make up each file.',
+      ]},
+      { callout: 'Chunking + content-addressed blocks gives you three wins at once: **delta sync** (upload only changed chunks), **dedup** (shared/duplicate data stored once), and **resumable uploads** (retry failed chunks only).' },
+    ]},
+    { h: 'Sync flow', body: [
+      { num: [
+        'A client watcher detects a changed file, chunks it, and asks the metadata service which chunk hashes are **new**.',
+        'The client uploads only the missing chunks to block storage, then commits the new file version (chunk list) to metadata.',
+        'The metadata service notifies the user’s other devices (long-poll / WebSocket) that something changed.',
+        'Those devices fetch the updated metadata and download only the chunks they’re missing.',
+      ]},
+    ]},
+    { h: 'Deep-dives / follow-ups', body: [
+      { ul: [
+        '*Conflicts* → two devices edit offline → keep both as versions ("conflicted copy"), or last-writer-wins with history; never silently lose data.',
+        '*Consistency* → metadata is the source of truth and must be strongly consistent per file; blocks are immutable so they’re easy.',
+        '*Sharing & permissions* → an ACL layer on the metadata tree.',
+        '*Bandwidth* → content-defined chunking so an insert near the start doesn’t re-chunk the whole file.',
+      ]},
+    ]},
+  ],
+}
+
+const DISTRIBUTED_CACHE = {
+  kind: 'hld', slug: 'distributed-cache', title: 'Design a Distributed Cache',
+  companies: ['Amazon', 'Meta', 'Twitter'], difficulty: 'hard', minutes: 24, status: 'ready',
+  summary: 'A horizontally-scaled, highly-available in-memory cache (think Redis/Memcached).',
+  sections: [
+    { h: 'Requirements', body: [
+      { ul: [
+        'Low-latency `get`/`set` for key-value data, far bigger than one machine’s memory.',
+        'Scale out by adding nodes; survive node failures; evict under memory pressure.',
+      ]},
+    ]},
+    { h: 'Sharding: consistent hashing', body: [
+      { p: 'Spread keys across N nodes. Naive `hash(key) % N` remaps almost everything when N changes — a cold-cache storm. **Consistent hashing** places nodes and keys on a ring; a key belongs to the next node clockwise. Adding/removing a node only moves the keys in one arc.' },
+      { ul: [
+        'Use **virtual nodes** (each physical node = many ring points) so load is even and rebalancing is smooth.',
+        'The client (or a proxy) hashes the key and routes to the owning node.',
+      ]},
+      { callout: 'Consistent hashing + virtual nodes is the expected core. The one-line reason: it minimises the keys that move when the cluster resizes.' },
+    ]},
+    { h: 'Availability & eviction', body: [
+      { ul: [
+        '**Replication** — each shard has replicas; reads can hit a replica, and a replica is promoted if the primary dies. Choose consistency: async replication (fast, may lose recent writes) vs quorum.',
+        '**Membership** — nodes discover each other via **gossip** or a coordinator; clients refresh the ring on change.',
+        '**Eviction** — per-node **LRU** (or LFU/TTL) when memory is full — this is the single-node structure from the LRU Cache question.',
+      ]},
+    ]},
+    { h: 'Deep-dives / follow-ups', body: [
+      { ul: [
+        '*Hot keys* → one key overwhelms its shard; mitigate by replicating that key to multiple nodes or caching it client-side.',
+        '*Thundering herd / stampede* → on a miss of a popular key, many clients recompute at once; use a lock/single-flight or stale-while-revalidate.',
+        '*Write policy* → cache-aside (app manages) vs write-through / write-back.',
+        '*Cold start* → warm the cache or accept a ramp; never let a flush take down the DB.',
+      ]},
+    ]},
+  ],
+}
+
+const PAYMENT_SYSTEM = {
+  kind: 'hld', slug: 'payment-system', title: 'Design a Payment System',
+  companies: ['Stripe', 'PayPal', 'Amazon'], difficulty: 'hard', minutes: 26, status: 'ready',
+  summary: 'Move money correctly: idempotency, a double-entry ledger, and exactly-once semantics.',
+  sections: [
+    { h: 'Requirements', body: [
+      { ul: [
+        'Charge a customer and pay out a merchant via external payment providers (PSPs).',
+        '**Correctness is everything**: never double-charge, never lose a payment, always balance the books.',
+        'Durable, auditable, and reconcilable against the PSPs.',
+      ]},
+    ]},
+    { h: 'Idempotency — the non-negotiable', body: [
+      { p: 'Networks retry. Without protection, a retried "charge $50" charges twice. Every payment request carries a client-generated **idempotency key**; the service records it with the result. A repeat of the same key returns the **first** result instead of charging again.' },
+      { bad: 'POST /charge {amount:50}   // a retry charges $50 again', good: 'POST /charge {amount:50, idempotencyKey:"ab12"}  // retry returns the original charge' },
+    ]},
+    { h: 'The ledger: double-entry', body: [
+      { p: 'Model money as a **double-entry ledger**: every transaction writes balanced debit and credit entries across accounts, and entries are **append-only** (never updated). The sum of all entries is always zero — that invariant is how you prove the books balance and audit history.' },
+      { code: `-- A $50 charge, as balanced ledger entries (append-only):
+txn 9f3  customer:alice     -50.00   (debit)
+txn 9f3  platform:holding   +50.00   (credit)
+-- later, settle to the merchant:
+txn 9f4  platform:holding   -48.50
+txn 9f4  merchant:bob       +48.50
+txn 9f4  platform:fees      +1.50`, lang: 'text' },
+    ]},
+    { h: 'Exactly-once with the outside world', body: [
+      { p: 'A payment is a **state machine** (INITIATED → PENDING → SUCCEEDED / FAILED), persisted at each step. Talking to a PSP is the risky part:' },
+      { ul: [
+        'Use the PSP’s own idempotency key so retries don’t double-submit to them.',
+        'Emit internal events via the **transactional outbox** pattern (write the event in the same DB transaction as the state change) so you never "charged but forgot to record it".',
+        'A **reconciliation job** compares your ledger against the PSP’s settlement reports daily and flags mismatches.',
+      ]},
+      { warn: 'Never store raw card numbers — tokenize via the PSP (PCI scope). Your system handles tokens and amounts, not PANs.' },
+    ]},
+    { h: 'Deep-dives / follow-ups', body: [
+      { ul: [
+        '*Consistency* → the ledger write must be ACID; cross-service steps are eventually consistent via the outbox + retries.',
+        '*Webhooks* → PSPs confirm asynchronously; handle out-of-order and duplicate webhooks idempotently.',
+        '*Refunds / disputes* → new ledger entries that reverse, never edits of old ones.',
+        '*Currencies* → store minor units (integers), record the FX rate used.',
+      ]},
+    ]},
+  ],
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 export const QUESTIONS = {
   lld: [
     PARKING_LOT, ELEVATOR, LRU_CACHE, SPLITWISE, VENDING_MACHINE,
@@ -1024,12 +1274,7 @@ export const QUESTIONS = {
   ],
   hld: [
     URL_SHORTENER, NEWS_FEED, CHAT_SYSTEM, RATE_LIMITER, VIDEO_STREAMING,
-    { kind: 'hld', slug: 'uber',              title: 'Design Uber / Lyft (ride-hailing)',    companies: ['Uber', 'Lyft', 'Amazon'], difficulty: 'hard', minutes: 28, status: 'soon', summary: 'Match riders to nearby drivers using geospatial indexing and real-time location.' },
-    { kind: 'hld', slug: 'web-crawler',       title: 'Design a Web Crawler',                 companies: ['Google', 'Amazon'],    difficulty: 'hard',   minutes: 24, status: 'soon', summary: 'Politely crawl billions of pages: frontier, dedup, freshness and politeness.' },
-    { kind: 'hld', slug: 'typeahead',         title: 'Design Search Autocomplete (typeahead)', companies: ['Google', 'Meta'],    difficulty: 'medium', minutes: 20, status: 'soon', summary: 'Sub-50ms prefix suggestions from a trie, ranked by popularity.' },
-    { kind: 'hld', slug: 'dropbox',           title: 'Design Dropbox / Google Drive',        companies: ['Dropbox', 'Google'],   difficulty: 'hard',   minutes: 26, status: 'soon', summary: 'File sync and sharing with chunking, dedup, metadata and conflict handling.' },
-    { kind: 'hld', slug: 'distributed-cache', title: 'Design a Distributed Cache',           companies: ['Amazon', 'Meta'],      difficulty: 'hard',   minutes: 24, status: 'soon', summary: 'Sharding via consistent hashing, replication, eviction and hot-key handling.' },
-    { kind: 'hld', slug: 'payment-system',    title: 'Design a Payment System',              companies: ['Stripe', 'PayPal', 'Amazon'], difficulty: 'hard', minutes: 26, status: 'soon', summary: 'Idempotency, the ledger, double-entry accounting and exactly-once semantics.' },
+    UBER, WEB_CRAWLER, TYPEAHEAD, DROPBOX, DISTRIBUTED_CACHE, PAYMENT_SYSTEM,
   ],
 }
 
