@@ -25,19 +25,27 @@ function Inline({ text }) {
 }
 
 function CodeSnippet({ code, lang }) {
+  const isMulti = code && typeof code === 'object'
+  const langs = isMulti ? Object.keys(code) : [lang || 'text']
+  const [active, setActive] = useState(langs[0])
   const [copied, setCopied] = useState(false)
+  const text = isMulti ? (code[active] ?? code[langs[0]]) : code
   const copy = async () => {
-    try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1400) } catch {}
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1400) } catch {}
   }
   return (
     <div className="code-example">
       <div className="code-tabs">
-        <span className="code-tab active" style={{ cursor: 'default' }}>{lang}</span>
+        {isMulti
+          ? langs.map(l => (
+              <button key={l} className={`code-tab ${l === active ? 'active' : ''}`} onClick={() => setActive(l)}>{l}</button>
+            ))
+          : <span className="code-tab active" style={{ cursor: 'default' }}>{lang}</span>}
         <button className="code-copy" onClick={copy} aria-label="Copy code">
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="code-body"><code>{code}</code></pre>
+      <pre className="code-body"><code>{text}</code></pre>
     </div>
   )
 }
@@ -62,7 +70,13 @@ function Block({ b }) {
   if (b.num) return <ol className="q-steps">{b.num.map((li, i) => <li key={i}><Inline text={li} /></li>)}</ol>
   if (b.callout) return <div className="callout"><Inline text={b.callout} /></div>
   if (b.warn) return <div className="callout warn"><Inline text={b.warn} /></div>
-  if (b.code) return <CodeSnippet code={b.code} lang={b.lang || 'text'} />
+  if (b.code) {
+    const multi = b.py || b.go || b.ts
+    const code = multi
+      ? Object.fromEntries(Object.entries({ Java: b.code, Python: b.py, Go: b.go, TypeScript: b.ts }).filter(([, v]) => v))
+      : b.code
+    return <CodeSnippet code={code} lang={b.lang || 'text'} />
+  }
   if (b.table) return <Table cols={b.table.cols} rows={b.table.rows} />
   if (b.bad || b.good) return (
     <div className="contrast">

@@ -89,7 +89,113 @@ class ParkingLot {
         t.spot().release();
         return feeStrategy.price(t.entryTime(), Instant.now());
     }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from enum import IntEnum
+from datetime import datetime
+
+class SpotSize(IntEnum):
+    MOTORCYCLE = 0; COMPACT = 1; LARGE = 2
+
+class Vehicle:
+    def required_size(self): raise NotImplementedError
+class Car(Vehicle):
+    def required_size(self): return SpotSize.COMPACT
+
+class ParkingSpot:
+    def __init__(self, id, size):
+        self.id, self.size, self._vehicle = id, size, None   # None = free (encapsulated)
+    def is_free(self): return self._vehicle is None
+    def fits(self, v): return self.is_free() and self.size >= v.required_size()
+    def assign(self, v): self._vehicle = v
+    def release(self): self._vehicle = None
+
+class ParkingLot:
+    def __init__(self, levels, fee_strategy):
+        self.levels, self.fee_strategy = levels, fee_strategy   # injected (Strategy + DIP)
+    def park(self, v):                              # guard with a lock across gates
+        for level in self.levels:
+            spot = level.find_spot(v)               # size-fit allocation
+            if spot:
+                spot.assign(v); return Ticket(spot, datetime.now())
+        raise LotFullError()
+    def unpark(self, t):
+        t.spot.release()
+        return self.fee_strategy.price(t.entry_time, datetime.now())`,
+      go: `type SpotSize int
+
+const (
+    Motorcycle SpotSize = iota
+    Compact
+    Large
+)
+
+type Vehicle interface{ RequiredSize() SpotSize }
+
+type Car struct{}
+
+func (Car) RequiredSize() SpotSize { return Compact }
+
+type ParkingSpot struct {
+    ID      string
+    Size    SpotSize
+    vehicle Vehicle // nil when free — encapsulated
+}
+
+func (s *ParkingSpot) IsFree() bool        { return s.vehicle == nil }
+func (s *ParkingSpot) Fits(v Vehicle) bool { return s.IsFree() && s.Size >= v.RequiredSize() }
+func (s *ParkingSpot) Assign(v Vehicle)    { s.vehicle = v }
+func (s *ParkingSpot) Release()            { s.vehicle = nil }
+
+type ParkingLot struct {
+    mu          sync.Mutex
+    Levels      []*Level
+    FeeStrategy FeeStrategy // injected (Strategy + DIP)
+}
+
+func (p *ParkingLot) Park(v Vehicle) (*Ticket, error) {
+    p.mu.Lock()
+    defer p.mu.Unlock()
+    for _, level := range p.Levels {
+        if spot := level.FindSpot(v); spot != nil { // size-fit allocation
+            spot.Assign(v)
+            return &Ticket{Spot: spot, EntryTime: time.Now()}, nil
+        }
+    }
+    return nil, ErrLotFull
+}
+
+func (p *ParkingLot) Unpark(t *Ticket) float64 {
+    t.Spot.Release()
+    return p.FeeStrategy.Price(t.EntryTime, time.Now())
+}`,
+      ts: `enum SpotSize { Motorcycle, Compact, Large }
+
+interface Vehicle { requiredSize(): SpotSize }
+class Car implements Vehicle { requiredSize() { return SpotSize.Compact; } }
+
+class ParkingSpot {
+    private vehicle: Vehicle | null = null;        // null = free (encapsulated)
+    constructor(readonly id: string, readonly size: SpotSize) {}
+    isFree(): boolean { return this.vehicle === null; }
+    fits(v: Vehicle): boolean { return this.isFree() && this.size >= v.requiredSize(); }
+    assign(v: Vehicle): void { this.vehicle = v; }
+    release(): void { this.vehicle = null; }
+}
+
+class ParkingLot {
+    constructor(private levels: Level[], private feeStrategy: FeeStrategy) {}  // injected
+    park(v: Vehicle): Ticket {                      // serialize across gates (lock/atomic)
+        for (const level of this.levels) {
+            const spot = level.findSpot(v);          // size-fit allocation
+            if (spot) { spot.assign(v); return new Ticket(spot, Date.now()); }
+        }
+        throw new LotFullError();
+    }
+    unpark(t: Ticket): number {
+        t.spot.release();
+        return this.feeStrategy.price(t.entryTime, Date.now());
+    }
+}` },
     ]},
     { h: 'Follow-ups to expect', body: [
       { ul: [
@@ -160,7 +266,120 @@ class Dispatcher {                                          // Strategy
             .min(Comparator.comparingInt(c -> cost(c, r)))  // nearest suitable car
             .orElseThrow();
     }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from enum import Enum
+import heapq
+
+class Direction(Enum):
+    UP = 1; DOWN = -1; IDLE = 0
+
+class ElevatorCar:
+    def __init__(self):
+        self.floor = 0
+        self.dir = Direction.IDLE
+        self.up = []      # min-heap of targets above
+        self.down = []    # max-heap (negated) of targets below
+
+    def add_target(self, f):
+        heapq.heappush(self.up if f > self.floor else self.down, f if f > self.floor else -f)
+        if self.dir == Direction.IDLE: self._reorient()
+
+    def step(self):
+        active = self.up if self.dir == Direction.UP else self.down
+        if not active: self._reverse_or_idle(); return
+        nxt = active[0] if self.dir == Direction.UP else -active[0]
+        self.floor += 1 if nxt > self.floor else -1      # move one floor
+        if self.floor == nxt:
+            heapq.heappop(active); self._open_doors()
+
+class Dispatcher:                                         # Strategy
+    def select(self, cars, request):
+        return min(cars, key=lambda c: self._cost(c, request))   # nearest suitable car`,
+      go: `type Direction int
+
+const (
+    Up Direction = iota
+    Down
+    Idle
+)
+
+type ElevatorCar struct {
+    Floor int
+    Dir   Direction
+    Up    *IntHeap // targets above (min-heap)
+    Down  *IntHeap // targets below (max-heap)
+}
+
+func (c *ElevatorCar) AddTarget(f int) {
+    if f > c.Floor {
+        heap.Push(c.Up, f)
+    } else {
+        heap.Push(c.Down, f)
+    }
+    if c.Dir == Idle {
+        c.reorient()
+    }
+}
+
+func (c *ElevatorCar) Step() {
+    active := c.Up
+    if c.Dir == Down {
+        active = c.Down
+    }
+    if active.Len() == 0 {
+        c.reverseOrIdle()
+        return
+    }
+    next := active.Peek()
+    if next > c.Floor { // move one floor toward the nearest target
+        c.Floor++
+    } else {
+        c.Floor--
+    }
+    if c.Floor == next {
+        heap.Pop(active)
+        c.openDoors()
+    }
+}
+
+// Dispatcher (Strategy): pick the nearest suitable car.
+func Select(cars []*ElevatorCar, r HallRequest) *ElevatorCar {
+    best, bestCost := cars[0], cost(cars[0], r)
+    for _, c := range cars[1:] {
+        if cc := cost(c, r); cc < bestCost {
+            best, bestCost = c, cc
+        }
+    }
+    return best
+}`,
+      ts: `enum Direction { Up, Down, Idle }
+
+class ElevatorCar {
+    floor = 0;
+    dir: Direction = Direction.Idle;
+    up: number[] = [];      // targets above, kept sorted ascending
+    down: number[] = [];    // targets below, kept sorted descending
+
+    addTarget(f: number): void {
+        (f > this.floor ? this.up : this.down).push(f);
+        this.up.sort((a, b) => a - b);
+        this.down.sort((a, b) => b - a);
+        if (this.dir === Direction.Idle) this.reorient();
+    }
+
+    step(): void {
+        const active = this.dir === Direction.Up ? this.up : this.down;
+        if (active.length === 0) { this.reverseOrIdle(); return; }
+        const next = active[0];
+        this.floor += Math.sign(next - this.floor);   // move one floor
+        if (this.floor === next) { active.shift(); this.openDoors(); }
+    }
+}
+
+// Dispatcher (Strategy): nearest suitable car.
+function select(cars: ElevatorCar[], r: HallRequest): ElevatorCar {
+    return cars.reduce((best, c) => (cost(c, r) < cost(best, r) ? c : best));
+}` },
     ]},
     { h: 'Follow-ups to expect', body: [
       { ul: [
@@ -217,7 +436,126 @@ const LRU_CACHE = {
     private void moveToFront(Node n) { remove(n); addFront(n); }
 
     static class Node { int key, val; Node prev, next; Node(int k, int v) { key = k; val = v; } }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `class Node:
+    __slots__ = ('key', 'val', 'prev', 'next')
+    def __init__(self, k=0, v=0):
+        self.key, self.val, self.prev, self.next = k, v, None, None
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap = capacity
+        self.map = {}                          # key -> node
+        self.head, self.tail = Node(), Node()  # sentinels
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def get(self, key):
+        n = self.map.get(key)
+        if not n: return -1
+        self._move_to_front(n)                 # mark most-recently-used
+        return n.val
+
+    def put(self, key, val):
+        n = self.map.get(key)
+        if n:
+            n.val = val; self._move_to_front(n); return
+        if len(self.map) == self.cap:
+            lru = self.tail.prev
+            self._remove(lru); del self.map[lru.key]
+        fresh = Node(key, val)
+        self.map[key] = fresh; self._add_front(fresh)
+
+    def _remove(self, n): n.prev.next, n.next.prev = n.next, n.prev
+    def _add_front(self, n):
+        n.next, n.prev = self.head.next, self.head
+        self.head.next.prev = n; self.head.next = n
+    def _move_to_front(self, n): self._remove(n); self._add_front(n)`,
+      go: `type node struct {
+    key, val   int
+    prev, next *node
+}
+
+type LRUCache struct {
+    cap        int
+    m          map[int]*node
+    head, tail *node // sentinels
+}
+
+func Constructor(capacity int) LRUCache {
+    h, t := &node{}, &node{}
+    h.next, t.prev = t, h
+    return LRUCache{cap: capacity, m: map[int]*node{}, head: h, tail: t}
+}
+
+func (c *LRUCache) Get(key int) int {
+    n, ok := c.m[key]
+    if !ok {
+        return -1
+    }
+    c.moveToFront(n) // mark most-recently-used
+    return n.val
+}
+
+func (c *LRUCache) Put(key, val int) {
+    if n, ok := c.m[key]; ok {
+        n.val = val
+        c.moveToFront(n)
+        return
+    }
+    if len(c.m) == c.cap {
+        lru := c.tail.prev
+        c.remove(lru)
+        delete(c.m, lru.key)
+    }
+    n := &node{key: key, val: val}
+    c.m[key] = n
+    c.addFront(n)
+}
+
+func (c *LRUCache) remove(n *node) { n.prev.next, n.next.prev = n.next, n.prev }
+func (c *LRUCache) addFront(n *node) {
+    n.next, n.prev = c.head.next, c.head
+    c.head.next.prev = n
+    c.head.next = n
+}
+func (c *LRUCache) moveToFront(n *node) { c.remove(n); c.addFront(n) }`,
+      ts: `class DNode {
+    prev: DNode | null = null;
+    next: DNode | null = null;
+    constructor(public key = 0, public val = 0) {}
+}
+
+class LRUCache {
+    private map = new Map<number, DNode>();
+    private head = new DNode();
+    private tail = new DNode();
+    constructor(private cap: number) {
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+    get(key: number): number {
+        const n = this.map.get(key);
+        if (!n) return -1;
+        this.moveToFront(n);                   // mark most-recently-used
+        return n.val;
+    }
+    put(key: number, val: number): void {
+        const n = this.map.get(key);
+        if (n) { n.val = val; this.moveToFront(n); return; }
+        if (this.map.size === this.cap) {
+            const lru = this.tail.prev!;
+            this.remove(lru); this.map.delete(lru.key);
+        }
+        const fresh = new DNode(key, val);
+        this.map.set(key, fresh); this.addFront(fresh);
+    }
+    private remove(n: DNode) { n.prev!.next = n.next; n.next!.prev = n.prev; }
+    private addFront(n: DNode) {
+        n.next = this.head.next; n.prev = this.head;
+        this.head.next!.prev = n; this.head.next = n;
+    }
+    private moveToFront(n: DNode) { this.remove(n); this.addFront(n); }
+}` },
       { code: `from collections import OrderedDict
 
 class LRUCache:
@@ -295,7 +633,76 @@ class ExpenseManager {
             adjust(s.user, payer, owed);              // s.user owes payer
         }
     }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from collections import defaultdict
+
+class Split:
+    def __init__(self, user): self.user, self.amount = user, 0.0
+class EqualSplit(Split): pass
+class ExactSplit(Split):
+    def __init__(self, user, amount): super().__init__(user); self.amount = amount
+class PercentSplit(Split):
+    def __init__(self, user, pct): super().__init__(user); self.pct = pct
+
+class ExpenseManager:
+    def __init__(self):
+        self.balances = defaultdict(lambda: defaultdict(float))  # balances[a][b] = a owes b
+
+    def add_expense(self, payer, total, splits):
+        self._validate(total, splits)                 # percents=100, exacts=total
+        for s in splits:
+            if s.user == payer: continue
+            owed = self._resolve(s, total)
+            self._adjust(s.user, payer, owed)         # s.user owes payer`,
+      go: `type Split interface {
+    User() *User
+    Owed(total float64) float64 // Strategy: each split type resolves differently
+}
+
+type EqualSplit struct {
+    user *User
+    n    int
+}
+
+func (s EqualSplit) User() *User                { return s.user }
+func (s EqualSplit) Owed(total float64) float64 { return total / float64(s.n) }
+
+// ExactSplit and PercentSplit implement Owed their own way.
+
+type ExpenseManager struct {
+    balances map[*User]map[*User]float64 // balances[a][b] = how much a owes b
+}
+
+func (m *ExpenseManager) AddExpense(payer *User, total float64, splits []Split) {
+    validate(total, splits) // percents=100, exacts=total
+    for _, s := range splits {
+        if s.User() == payer {
+            continue
+        }
+        m.adjust(s.User(), payer, s.Owed(total)) // s.User owes payer
+    }
+}`,
+      ts: `abstract class Split {
+    amount = 0;                          // resolved owed amount
+    constructor(public user: User) {}
+    abstract owed(total: number): number;    // Strategy
+}
+class EqualSplit extends Split { constructor(user: User, private n: number) { super(user); } owed(t: number) { return t / this.n; } }
+class ExactSplit extends Split { owed() { return this.amount; } }
+class PercentSplit extends Split { constructor(user: User, private pct: number) { super(user); } owed(t: number) { return (t * this.pct) / 100; } }
+
+class ExpenseManager {
+    // balances[a][b] = how much a owes b
+    private balances = new Map<User, Map<User, number>>();
+
+    addExpense(payer: User, total: number, splits: Split[]): void {
+        this.validate(total, splits);                 // percents=100, exacts=total
+        for (const s of splits) {
+            if (s.user === payer) continue;
+            this.adjust(s.user, payer, s.owed(total)); // s.user owes payer
+        }
+    }
+}` },
     ]},
     { h: 'Simplify debts (follow-up)', body: [
       { p: 'Compute each user’s **net balance** (sum of what they are owed minus what they owe). Then greedily match the biggest creditor with the biggest debtor until all nets are zero. This produces at most N−1 transactions instead of up to N².' },
@@ -355,7 +762,86 @@ class VendingMachine {
     // delegate all actions to the current state
     void insertMoney(int a) { state.insertMoney(this, a); }
     void selectProduct(String c) { state.selectProduct(this, c); }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from abc import ABC, abstractmethod
+
+class State(ABC):
+    @abstractmethod
+    def select_product(self, m, code): ...
+    @abstractmethod
+    def insert_money(self, m, amount): ...
+    @abstractmethod
+    def dispense(self, m): ...
+    @abstractmethod
+    def cancel(self, m): ...
+
+class IdleState(State):
+    def select_product(self, m, code):
+        m.selected = code
+        m.state = SelectingState()                # transition
+    def insert_money(self, m, a): raise RuntimeError("select a product first")
+    def dispense(self, m): raise RuntimeError("nothing selected")
+    def cancel(self, m): pass                      # no-op
+
+class VendingMachine:
+    def __init__(self):
+        self.state = IdleState()
+        self.selected = None; self.balance = 0
+    # delegate all actions to the current state
+    def insert_money(self, a): self.state.insert_money(self, a)
+    def select_product(self, c): self.state.select_product(self, c)`,
+      go: `type State interface {
+    SelectProduct(m *VendingMachine, code string)
+    InsertMoney(m *VendingMachine, amount int)
+    Dispense(m *VendingMachine)
+    Cancel(m *VendingMachine)
+}
+
+type IdleState struct{}
+
+func (IdleState) SelectProduct(m *VendingMachine, code string) {
+    m.selected = code
+    m.state = SelectingState{} // transition
+}
+func (IdleState) InsertMoney(m *VendingMachine, a int) { panic("select a product first") }
+func (IdleState) Dispense(m *VendingMachine)           { panic("nothing selected") }
+func (IdleState) Cancel(m *VendingMachine)             {} // no-op
+
+type VendingMachine struct {
+    state    State
+    selected string
+    balance  int
+}
+
+// delegate all actions to the current state
+func (m *VendingMachine) InsertMoney(a int)      { m.state.InsertMoney(m, a) }
+func (m *VendingMachine) SelectProduct(c string) { m.state.SelectProduct(m, c) }`,
+      ts: `interface State {
+    selectProduct(m: VendingMachine, code: string): void;
+    insertMoney(m: VendingMachine, amount: number): void;
+    dispense(m: VendingMachine): void;
+    cancel(m: VendingMachine): void;
+}
+
+class IdleState implements State {
+    selectProduct(m: VendingMachine, code: string): void {
+        m.selected = code;
+        m.setState(new SelectingState());         // transition
+    }
+    insertMoney(): void { throw new Error("select a product first"); }
+    dispense(): void { throw new Error("nothing selected"); }
+    cancel(): void { /* no-op */ }
+}
+
+class VendingMachine {
+    private state: State = new IdleState();
+    selected: string | null = null;
+    balance = 0;
+    setState(s: State): void { this.state = s; }
+    // delegate all actions to the current state
+    insertMoney(a: number): void { this.state.insertMoney(this, a); }
+    selectProduct(c: string): void { this.state.selectProduct(this, c); }
+}` },
     ]},
     { h: 'Follow-ups to expect', body: [
       { ul: [
@@ -717,7 +1203,69 @@ const BOOKMYSHOW = {
         showSeatRepo.markBooked(b.showId(), b.seatIds());
         b.setStatus(Status.CONFIRMED);
     }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from datetime import datetime, timedelta
+
+class BookingService:
+    # Phase 1: atomically hold the seats (CAS keeps it race-free).
+    def hold(self, show_id, seat_ids, user):
+        held = show_seat_repo.mark_held_if_available(
+            show_id, seat_ids, user.id, datetime.now() + timedelta(seconds=300))
+        if held != len(seat_ids):               # someone grabbed one first
+            show_seat_repo.release_held_by(user.id, show_id, seat_ids)
+            raise SeatsUnavailableError()
+        return booking_repo.create(user, show_id, seat_ids, Status.PENDING)
+
+    # Phase 2: on successful payment, flip HELD -> BOOKED.
+    def confirm(self, booking, payment):
+        if not payment.is_successful:
+            self.release(booking); raise PaymentFailedError()
+        show_seat_repo.mark_booked(booking.show_id, booking.seat_ids)
+        booking.status = Status.CONFIRMED`,
+      go: `type BookingService struct {
+    seats    ShowSeatRepo
+    bookings BookingRepo
+}
+
+// Phase 1: atomically hold the seats (CAS keeps it race-free).
+func (s *BookingService) Hold(showID string, seatIDs []string, u *User) (*Booking, error) {
+    held := s.seats.MarkHeldIfAvailable(showID, seatIDs, u.ID, time.Now().Add(300*time.Second))
+    if held != len(seatIDs) { // someone grabbed one first
+        s.seats.ReleaseHeldBy(u.ID, showID, seatIDs)
+        return nil, ErrSeatsUnavailable
+    }
+    return s.bookings.Create(u, showID, seatIDs, Pending), nil
+}
+
+// Phase 2: on successful payment, flip HELD -> BOOKED.
+func (s *BookingService) Confirm(b *Booking, p Payment) error {
+    if !p.Successful() {
+        s.release(b)
+        return ErrPaymentFailed
+    }
+    s.seats.MarkBooked(b.ShowID, b.SeatIDs)
+    b.Status = Confirmed
+    return nil
+}`,
+      ts: `class BookingService {
+    // Phase 1: atomically hold the seats (CAS keeps it race-free).
+    hold(showId: string, seatIds: string[], user: User): Booking {
+        const held = showSeatRepo.markHeldIfAvailable(
+            showId, seatIds, user.id, Date.now() + 300_000);
+        if (held !== seatIds.length) {            // someone grabbed one first
+            showSeatRepo.releaseHeldBy(user.id, showId, seatIds);
+            throw new SeatsUnavailableError();
+        }
+        return bookingRepo.create(user, showId, seatIds, Status.Pending);
+    }
+
+    // Phase 2: on successful payment, flip HELD -> BOOKED.
+    confirm(b: Booking, p: Payment): void {
+        if (!p.isSuccessful) { this.release(b); throw new PaymentFailedError(); }
+        showSeatRepo.markBooked(b.showId, b.seatIds);
+        b.status = Status.Confirmed;
+    }
+}` },
       { p: 'A background job (or a TTL on the HELD rows) releases holds that never pay, returning those seats to AVAILABLE.' },
     ]},
     { h: 'Follow-ups to expect', body: [
@@ -769,7 +1317,81 @@ const TIC_TAC_TOE = {
             || Math.abs(diag) == n || Math.abs(anti) == n) return GameState.WIN;
         return (++moves == n * n) ? GameState.DRAW : GameState.IN_PROGRESS;
     }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `class Game:
+    def __init__(self, n=3):
+        self.n = n
+        self.rows = [0]*n; self.cols = [0]*n    # signed counts: +1 per X, -1 per O
+        self.diag = self.anti = 0
+        self.grid = [[None]*n for _ in range(n)]
+        self.moves = 0
+
+    def move(self, player, r, c):
+        if self.grid[r][c] is not None: raise IllegalMove()
+        self.grid[r][c] = player.symbol
+        v = 1 if player.symbol == 'X' else -1
+        self.rows[r] += v; self.cols[c] += v
+        if r == c: self.diag += v
+        if r + c == self.n - 1: self.anti += v
+        if self.n in (abs(self.rows[r]), abs(self.cols[c]), abs(self.diag), abs(self.anti)):
+            return GameState.WIN
+        self.moves += 1
+        return GameState.DRAW if self.moves == self.n * self.n else GameState.IN_PROGRESS`,
+      go: `type Game struct {
+    n          int
+    rows, cols []int // signed counts: +1 per X, -1 per O
+    diag, anti int
+    grid       [][]Symbol
+    moves      int
+}
+
+func (g *Game) Move(p Player, r, c int) GameState {
+    if g.grid[r][c] != Empty {
+        panic("illegal move")
+    }
+    g.grid[r][c] = p.Symbol
+    v := 1
+    if p.Symbol == O {
+        v = -1
+    }
+    g.rows[r] += v
+    g.cols[c] += v
+    if r == c {
+        g.diag += v
+    }
+    if r+c == g.n-1 {
+        g.anti += v
+    }
+    if abs(g.rows[r]) == g.n || abs(g.cols[c]) == g.n || abs(g.diag) == g.n || abs(g.anti) == g.n {
+        return Win
+    }
+    g.moves++
+    if g.moves == g.n*g.n {
+        return Draw
+    }
+    return InProgress
+}`,
+      ts: `class Game {
+    private rows: number[]; private cols: number[];   // signed: +1 per X, -1 per O
+    private diag = 0; private anti = 0;
+    private grid: (Symbol | null)[][];
+    private moves = 0;
+    constructor(private n = 3) {
+        this.rows = Array(n).fill(0); this.cols = Array(n).fill(0);
+        this.grid = Array.from({ length: n }, () => Array(n).fill(null));
+    }
+    move(p: Player, r: number, c: number): GameState {
+        if (this.grid[r][c] !== null) throw new Error("illegal move");
+        this.grid[r][c] = p.symbol;
+        const v = p.symbol === Symbol.X ? 1 : -1;
+        this.rows[r] += v; this.cols[c] += v;
+        if (r === c) this.diag += v;
+        if (r + c === this.n - 1) this.anti += v;
+        if ([this.rows[r], this.cols[c], this.diag, this.anti].some(x => Math.abs(x) === this.n))
+            return GameState.Win;
+        return (++this.moves === this.n * this.n) ? GameState.Draw : GameState.InProgress;
+    }
+}` },
     ]},
     { h: 'Follow-ups to expect', body: [
       { ul: [
@@ -819,7 +1441,62 @@ const SNAKE_LADDER = {
             turns.offer(p);                          // back of the queue
         }
     }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from collections import deque
+
+class Game:
+    def __init__(self, board, dice, players):
+        self.board, self.dice = board, dice
+        self.turns = deque(players)              # round-robin order
+
+    def play(self):
+        while True:
+            p = self.turns.popleft()
+            nxt = p.position + self.dice.roll()
+            if nxt <= self.board.size:
+                nxt = self.board.jump_from(nxt)  # apply snake/ladder if any
+                p.position = nxt
+                if nxt == self.board.size:
+                    return p                     # winner
+            # else: overshoot, stay put
+            self.turns.append(p)                 # back of the queue`,
+      go: `type Game struct {
+    Board *Board
+    Dice  Dice
+    Turns []*Player // round-robin order
+}
+
+func (g *Game) Play() *Player {
+    for {
+        p := g.Turns[0]
+        g.Turns = g.Turns[1:]
+        next := p.Position + g.Dice.Roll()
+        if next <= g.Board.Size {
+            next = g.Board.JumpFrom(next) // apply snake/ladder if any
+            p.Position = next
+            if next == g.Board.Size {
+                return p // winner
+            }
+        } // else: overshoot, stay put
+        g.Turns = append(g.Turns, p) // back of the queue
+    }
+}`,
+      ts: `class Game {
+    constructor(private board: Board, private dice: Dice, private turns: Player[]) {}  // round-robin
+
+    play(): Player {
+        while (true) {
+            const p = this.turns.shift()!;
+            let next = p.position + this.dice.roll();
+            if (next <= this.board.size) {
+                next = this.board.jumpFrom(next);       // apply snake/ladder if any
+                p.position = next;
+                if (next === this.board.size) return p; // winner
+            }                                           // else: overshoot, stay put
+            this.turns.push(p);                         // back of the queue
+        }
+    }
+}` },
     ]},
     { h: 'Follow-ups to expect', body: [
       { ul: [
@@ -881,7 +1558,93 @@ class NotificationService {
         for (ChannelType t : u.preferences().enabledChannels())
             queue.enqueue(new Job(t, base.forUser(u)));            // async
     }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from abc import ABC, abstractmethod
+import time
+
+class NotificationChannel(ABC):
+    @abstractmethod
+    def send(self, msg): ...
+
+# Retry via decoration — any channel gains backoff, none is modified (OCP).
+class RetryingChannel(NotificationChannel):
+    def __init__(self, inner, max_tries): self.inner, self.max = inner, max_tries
+    def send(self, msg):
+        for i in range(1, self.max + 1):
+            try:
+                self.inner.send(msg); return
+            except TransientError:
+                if i == self.max: raise
+                time.sleep(backoff(i))
+
+class NotificationService:
+    def __init__(self, channels, queue):
+        self.channels, self.queue = channels, queue   # injected
+
+    def notify(self, user, template_id, data):
+        base = templates.render(template_id, data)
+        for t in user.preferences.enabled_channels:
+            self.queue.enqueue(Job(t, base.for_user(user)))   # async`,
+      go: `type NotificationChannel interface{ Send(m Message) error }
+
+// Retry via decoration — any channel gains backoff, none is modified (OCP).
+type RetryingChannel struct {
+    inner NotificationChannel
+    max   int
+}
+
+func (r RetryingChannel) Send(m Message) error {
+    var err error
+    for i := 1; i <= r.max; i++ {
+        if err = r.inner.Send(m); err == nil {
+            return nil
+        }
+        if !isTransient(err) || i == r.max {
+            return err
+        }
+        time.Sleep(backoff(i))
+    }
+    return err
+}
+
+type NotificationService struct {
+    channels map[ChannelType]NotificationChannel // injected
+    queue    Queue
+}
+
+func (s *NotificationService) Notify(u *User, templateID string, data map[string]any) {
+    base := templates.Render(templateID, data)
+    for _, t := range u.Preferences.EnabledChannels() {
+        s.queue.Enqueue(Job{t, base.ForUser(u)}) // async
+    }
+}`,
+      ts: `interface NotificationChannel { send(m: Message): void }
+
+// Retry via decoration — any channel gains backoff, none is modified (OCP).
+class RetryingChannel implements NotificationChannel {
+    constructor(private inner: NotificationChannel, private max: number) {}
+    send(m: Message): void {
+        for (let i = 1; ; i++) {
+            try { this.inner.send(m); return; }
+            catch (e) {
+                if (!(e instanceof TransientError) || i === this.max) throw e;
+                sleep(backoff(i));
+            }
+        }
+    }
+}
+
+class NotificationService {
+    constructor(
+        private channels: Map<ChannelType, NotificationChannel>,   // injected
+        private queue: Queue,
+    ) {}
+    notify(u: User, templateId: string, data: Record<string, unknown>): void {
+        const base = templates.render(templateId, data);
+        for (const t of u.preferences.enabledChannels())
+            this.queue.enqueue(new Job(t, base.forUser(u)));        // async
+    }
+}` },
     ]},
     { h: 'Follow-ups to expect', body: [
       { ul: [
@@ -940,7 +1703,96 @@ class Logger {
     }
     void info(String m)  { log(LogLevel.INFO, m); }
     void error(String m) { log(LogLevel.ERROR, m); }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from enum import IntEnum
+from datetime import datetime
+import threading
+
+class LogLevel(IntEnum):
+    DEBUG = 0; INFO = 1; WARN = 2; ERROR = 3   # order = severity
+
+class Appender:                                 # Strategy
+    def append(self, event): raise NotImplementedError
+
+class ConsoleAppender(Appender):
+    def __init__(self, fmt): self.fmt, self._lock = fmt, threading.Lock()
+    def append(self, event):
+        with self._lock: print(self.fmt.format(event))
+
+class Logger:
+    def __init__(self, threshold, appenders):
+        self.threshold, self.appenders = threshold, appenders   # injected
+
+    def log(self, level, msg):
+        if level < self.threshold: return                        # filter cheaply
+        event = LogEvent(level, msg, datetime.now(), threading.current_thread().name)
+        for a in self.appenders: a.append(event)                 # fan out
+
+    def info(self, m):  self.log(LogLevel.INFO, m)
+    def error(self, m): self.log(LogLevel.ERROR, m)`,
+      go: `type LogLevel int
+
+const (
+    Debug LogLevel = iota
+    Info
+    Warn
+    Error
+)
+
+type Formatter interface{ Format(e LogEvent) string }
+type Appender interface{ Append(e LogEvent) }
+
+type ConsoleAppender struct {
+    fmt Formatter
+    mu  sync.Mutex
+}
+
+func (a *ConsoleAppender) Append(e LogEvent) {
+    a.mu.Lock()
+    defer a.mu.Unlock()
+    fmt.Println(a.fmt.Format(e))
+}
+
+type Logger struct {
+    threshold LogLevel
+    appenders []Appender // injected — add/remove freely
+}
+
+func (l *Logger) Log(level LogLevel, msg string) {
+    if level < l.threshold { // filter cheaply
+        return
+    }
+    e := LogEvent{level, msg, time.Now()}
+    for _, a := range l.appenders { // fan out
+        a.Append(e)
+    }
+}
+
+func (l *Logger) Info(m string)  { l.Log(Info, m) }
+func (l *Logger) Error(m string) { l.Log(Error, m) }`,
+      ts: `enum LogLevel { Debug, Info, Warn, Error }   // order = severity
+
+interface Formatter { format(e: LogEvent): string }
+interface Appender  { append(e: LogEvent): void }
+
+class ConsoleAppender implements Appender {
+    constructor(private fmt: Formatter) {}
+    append(e: LogEvent): void { console.log(this.fmt.format(e)); }
+}
+
+class Logger {
+    constructor(
+        private threshold: LogLevel,
+        private appenders: Appender[],           // injected — add/remove freely
+    ) {}
+    log(level: LogLevel, msg: string): void {
+        if (level < this.threshold) return;      // filter cheaply
+        const e: LogEvent = { level, msg, at: Date.now() };
+        for (const a of this.appenders) a.append(e);   // fan out
+    }
+    info(m: string): void  { this.log(LogLevel.Info, m); }
+    error(m: string): void { this.log(LogLevel.Error, m); }
+}` },
     ]},
     { h: 'Follow-ups to expect', body: [
       { ul: [
@@ -1002,7 +1854,106 @@ class Game {
             return board.hasLegalMove(opp) ? GameStatus.CHECK : GameStatus.CHECKMATE;
         return board.hasLegalMove(opp) ? GameStatus.IN_PROGRESS : GameStatus.STALEMATE;
     }
-}`, lang: 'java' },
+}`, lang: 'java',
+      py: `from abc import ABC, abstractmethod
+
+class Piece(ABC):
+    def __init__(self, color): self.color = color
+    @abstractmethod
+    def can_move(self, board, frm, to): ...        # geometry + path
+
+class Bishop(Piece):
+    def can_move(self, board, frm, to):
+        if abs(to.row - frm.row) != abs(to.col - frm.col): return False
+        return board.is_diagonal_clear(frm, to) and not board.has_friendly(to, self.color)
+
+class Game:
+    def make_move(self, player, frm, to):
+        piece = frm.piece
+        if piece is None or piece.color != player.color: raise IllegalMove()
+        if not piece.can_move(self.board, frm, to): raise IllegalMove()
+
+        trial = self.board.copy_with_move(frm, to)
+        if trial.is_king_in_check(player.color): raise IllegalMove()   # rule (4)
+
+        self.board.apply(frm, to); self.history.append(Move(frm, to, piece))
+        opp = player.color.opposite()
+        if self.board.is_king_in_check(opp):
+            return GameStatus.CHECK if self.board.has_legal_move(opp) else GameStatus.CHECKMATE
+        return GameStatus.IN_PROGRESS if self.board.has_legal_move(opp) else GameStatus.STALEMATE`,
+      go: `type Piece interface {
+    Color() Color
+    CanMove(b *Board, from, to Square) bool // geometry + path
+}
+
+type Bishop struct{ color Color }
+
+func (p Bishop) Color() Color { return p.color }
+func (p Bishop) CanMove(b *Board, from, to Square) bool {
+    if abs(to.Row-from.Row) != abs(to.Col-from.Col) {
+        return false
+    }
+    return b.IsDiagonalClear(from, to) && !b.HasFriendly(to, p.color)
+}
+
+type Game struct {
+    board   *Board
+    history []Move
+}
+
+func (g *Game) MakeMove(p Player, from, to Square) (GameStatus, error) {
+    piece := from.Piece()
+    if piece == nil || piece.Color() != p.Color() {
+        return 0, ErrIllegalMove
+    }
+    if !piece.CanMove(g.board, from, to) {
+        return 0, ErrIllegalMove
+    }
+    if g.board.CopyWithMove(from, to).IsKingInCheck(p.Color()) { // rule (4)
+        return 0, ErrIllegalMove
+    }
+    g.board.Apply(from, to)
+    g.history = append(g.history, Move{from, to, piece})
+    opp := p.Color().Opposite()
+    if g.board.IsKingInCheck(opp) {
+        if g.board.HasLegalMove(opp) {
+            return Check, nil
+        }
+        return Checkmate, nil
+    }
+    if g.board.HasLegalMove(opp) {
+        return InProgress, nil
+    }
+    return Stalemate, nil
+}`,
+      ts: `abstract class Piece {
+    constructor(readonly color: Color) {}
+    abstract canMove(b: Board, from: Square, to: Square): boolean;  // geometry + path
+}
+
+class Bishop extends Piece {
+    canMove(b: Board, from: Square, to: Square): boolean {
+        if (Math.abs(to.row - from.row) !== Math.abs(to.col - from.col)) return false;
+        return b.isDiagonalClear(from, to) && !b.hasFriendly(to, this.color);
+    }
+}
+
+class Game {
+    makeMove(p: Player, from: Square, to: Square): GameStatus {
+        const piece = from.piece;
+        if (!piece || piece.color !== p.color) throw new IllegalMoveError();
+        if (!piece.canMove(this.board, from, to)) throw new IllegalMoveError();
+
+        if (this.board.copyWithMove(from, to).isKingInCheck(p.color))
+            throw new IllegalMoveError();                        // rule (4)
+
+        this.board.apply(from, to); this.history.push(new Move(from, to, piece));
+        const opp = p.color.opposite();
+        if (this.board.isKingInCheck(opp))
+            return this.board.hasLegalMove(opp) ? GameStatus.Check : GameStatus.Checkmate;
+        return this.board.hasLegalMove(opp) ? GameStatus.InProgress : GameStatus.Stalemate;
+    }
+}` },
     ]},
     { h: 'Follow-ups to expect', body: [
       { ul: [
