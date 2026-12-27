@@ -666,17 +666,361 @@ const VIDEO_STREAMING = {
   ],
 }
 
+const BOOKMYSHOW = {
+  kind: 'lld', slug: 'bookmyshow', title: 'Design BookMyShow (ticket booking)',
+  companies: ['Amazon', 'Flipkart', 'BookMyShow'], difficulty: 'hard', minutes: 22, status: 'ready',
+  summary: 'Browse shows and book seats with no double-booking — concurrency is the whole problem.',
+  sections: [
+    { h: 'Clarify the requirements', body: [
+      { ul: [
+        'Browse **movies → cinemas → shows** by city; a show is a movie on a screen at a time.',
+        'Select one or more **seats** for a show and book them.',
+        'The hard constraint: **no two users book the same seat** — even clicking at the same instant.',
+        'Hold seats briefly while the user pays; release them if payment does not complete.',
+      ]},
+    ]},
+    { h: 'Core entities', body: [
+      { ul: [
+        '`City`, `Cinema`, `Screen` (a hall with a fixed seat layout).',
+        '`Show` — movie + screen + start time; owns the per-show seat state.',
+        '`Seat` (row/number/type) and `ShowSeat` — the status of a seat **for one show**: `AVAILABLE → HELD → BOOKED`.',
+        '`Booking` — user, show, seats, status; `Payment`; `SeatLock` (hold with a TTL).',
+        '`BookingService` — orchestrates hold → pay → confirm.',
+      ]},
+      { callout: 'Key modelling point: seat status lives on **ShowSeat**, not Seat. Seat 12A exists once physically but has independent availability in every show.' },
+    ]},
+    { h: 'The crux: no double-booking', body: [
+      { p: 'Two users pick seat 12A for the same show at the same moment. Exactly one must win. Three valid approaches — state the trade-off:' },
+      { ul: [
+        '**Pessimistic DB lock** — in one transaction, `SELECT … FOR UPDATE` the chosen `ShowSeat` rows, verify all AVAILABLE, set HELD, commit. The second transaction blocks, then sees HELD and fails. Simple and correct; locks held briefly.',
+        '**Atomic compare-and-set** — `UPDATE show_seat SET status=HELD WHERE id IN (…) AND status=AVAILABLE`; if rows-updated ≠ requested, someone beat you — roll back. Lock-free and scales well.',
+        '**Distributed lock (Redis)** — acquire a lock key per seat with a TTL; good across services but adds a dependency and failure modes.',
+      ]},
+      { warn: 'Never check-then-set in two steps without a lock or atomic update — that is the textbook race that double-books.' },
+    ]},
+    { h: 'Hold → pay → confirm', body: [
+      { code: `class BookingService {
+    // Phase 1: atomically hold the seats (CAS keeps it race-free).
+    Booking hold(String showId, List<String> seatIds, User user) {
+        int held = showSeatRepo.markHeldIfAvailable(showId, seatIds, user.id(),
+                                                     Instant.now().plusSeconds(300));
+        if (held != seatIds.size()) {           // someone grabbed one first
+            showSeatRepo.releaseHeldBy(user.id(), showId, seatIds);
+            throw new SeatsUnavailableException();
+        }
+        return bookingRepo.create(user, showId, seatIds, Status.PENDING);
+    }
+
+    // Phase 2: on successful payment, flip HELD -> BOOKED.
+    void confirm(Booking b, Payment p) {
+        if (!p.isSuccessful()) { release(b); throw new PaymentFailedException(); }
+        showSeatRepo.markBooked(b.showId(), b.seatIds());
+        b.setStatus(Status.CONFIRMED);
+    }
+}`, lang: 'java' },
+      { p: 'A background job (or a TTL on the HELD rows) releases holds that never pay, returning those seats to AVAILABLE.' },
+    ]},
+    { h: 'Follow-ups to expect', body: [
+      { ul: [
+        '*Hold expiry* → store `held_until`; expired HELD seats are treated as AVAILABLE and swept by a job.',
+        '*Payment failure / timeout* → release the hold, mark booking FAILED; idempotency key so retries don’t double-charge.',
+        '*Dynamic / tiered pricing* → a `PricingStrategy` per seat type and show.',
+        '*Waiting list for sold-out shows* → queue users and notify on release.',
+      ]},
+    ]},
+  ],
+}
+
+const TIC_TAC_TOE = {
+  kind: 'lld', slug: 'tic-tac-toe', title: 'Design Tic-Tac-Toe / a board game',
+  companies: ['Amazon', 'Microsoft'], difficulty: 'easy', minutes: 12, status: 'ready',
+  summary: 'A clean, extensible board-game engine with O(1) win detection — not a hard-coded 3×3.',
+  sections: [
+    { h: 'Clarify the requirements', body: [
+      { ul: [
+        'Two players alternate placing marks on an **N×N** board (default 3).',
+        'Detect a **win** (a full row, column or diagonal) and a **draw** (board full, no win).',
+        'Design it so the size and win rule can change without rewriting the engine.',
+      ]},
+    ]},
+    { h: 'Core entities', body: [
+      { ul: [
+        '`Board` — N×N grid of `Cell`; `Piece`/`Symbol` (X, O) as an enum.',
+        '`Player` — name + its symbol.',
+        '`Game` — holds board, players, turn, `GameState` (IN_PROGRESS, WIN, DRAW); exposes `move(player, row, col)`.',
+      ]},
+    ]},
+    { h: 'The one non-obvious trick: O(1) win check', body: [
+      { p: 'Beginners re-scan the whole board after every move. Instead keep running **counters** per row, per column, and the two diagonals. On each move increment the mover’s count (+1 for X, −1 for O); if any counter’s magnitude hits N, that line is won. No full scan.' },
+      { code: `class Game {
+    final int n;
+    final int[] rows, cols;      // signed counts: +1 per X, -1 per O
+    int diag, anti;
+    final Symbol[][] grid;
+
+    GameState move(Player p, int r, int c) {
+        if (grid[r][c] != null) throw new IllegalMoveException();
+        grid[r][c] = p.symbol();
+        int v = p.symbol() == Symbol.X ? 1 : -1;
+        rows[r] += v; cols[c] += v;
+        if (r == c) diag += v;
+        if (r + c == n - 1) anti += v;
+        if (Math.abs(rows[r]) == n || Math.abs(cols[c]) == n
+            || Math.abs(diag) == n || Math.abs(anti) == n) return GameState.WIN;
+        return (++moves == n * n) ? GameState.DRAW : GameState.IN_PROGRESS;
+    }
+}`, lang: 'java' },
+    ]},
+    { h: 'Follow-ups to expect', body: [
+      { ul: [
+        '*Generalise to Connect-4 / Gomoku* → the win rule becomes a `WinStrategy` (k-in-a-row); the board/engine stay the same.',
+        '*More than two players* → symbols become a list; counters become per-symbol.',
+        '*Add an AI opponent* → a `Player` subtype that computes its move (minimax / alpha-beta).',
+      ]},
+    ]},
+  ],
+}
+
+const SNAKE_LADDER = {
+  kind: 'lld', slug: 'snake-and-ladder', title: 'Design Snake & Ladder',
+  companies: ['Amazon', 'Walmart'], difficulty: 'easy', minutes: 12, status: 'ready',
+  summary: 'Dice, a board of jumps, turn order and a clean game loop.',
+  sections: [
+    { h: 'Clarify the requirements', body: [
+      { ul: [
+        'A board of cells `1..100`; **snakes** (jump down) and **ladders** (jump up) are just position→position jumps.',
+        'Players roll a `Dice`, move, and apply any jump they land on; first to the last cell wins.',
+        'Support multiple players and a configurable board.',
+      ]},
+    ]},
+    { h: 'Core entities', body: [
+      { ul: [
+        '`Board` — size + a `Map<Integer,Integer>` of jumps (snakes and ladders are the same abstraction: a start cell → an end cell).',
+        '`Dice` — `roll()`; keep it an interface so you can inject a loaded/seeded dice for tests.',
+        '`Player` — id + current position (a queue preserves turn order).',
+        '`Game` — the loop: roll, advance, apply jump, check win.',
+      ]},
+      { callout: 'Snakes and ladders don’t need separate classes — both are a jump from one cell to another (ladder: end>start, snake: end<start). Modelling them as one map keeps the design small.' },
+    ]},
+    { h: 'The game loop', body: [
+      { code: `class Game {
+    final Board board; final Dice dice;
+    final Deque<Player> turns;          // round-robin order
+
+    Player play() {
+        while (true) {
+            Player p = turns.poll();
+            int next = p.position() + dice.roll();
+            if (next <= board.size()) {
+                next = board.jumpFrom(next);        // apply snake/ladder if any
+                p.setPosition(next);
+                if (next == board.size()) return p; // winner
+            }                                        // else: overshoot, stay put
+            turns.offer(p);                          // back of the queue
+        }
+    }
+}`, lang: 'java' },
+    ]},
+    { h: 'Follow-ups to expect', body: [
+      { ul: [
+        '*“Must land exactly on 100”* → if overshoot, don’t move (shown above) — a one-line rule change.',
+        '*Multiple dice / roll-again on six* → inside `Dice` or the loop, no structural change.',
+        '*Variable board* → jumps are data, injected at construction.',
+      ]},
+    ]},
+  ],
+}
+
+const NOTIFICATION_SERVICE = {
+  kind: 'lld', slug: 'notification-service', title: 'Design a Notification Service',
+  companies: ['Uber', 'Amazon', 'Swiggy'], difficulty: 'medium', minutes: 16, status: 'ready',
+  summary: 'Multi-channel (email/SMS/push) delivery with templates, user preferences and retries.',
+  sections: [
+    { h: 'Clarify the requirements', body: [
+      { ul: [
+        'Send a notification over one or more **channels**: email, SMS, push.',
+        'Content comes from **templates** (placeholders filled per user).',
+        'Respect **user preferences** (which channels, opt-outs, quiet hours).',
+        'Sending is **asynchronous**, with **retries** on transient failure.',
+      ]},
+    ]},
+    { h: 'Core entities & patterns', body: [
+      { ul: [
+        '`NotificationChannel` (interface) → `EmailChannel`, `SmsChannel`, `PushChannel` — **Strategy**: one `send()` contract, many implementations.',
+        '`Template` + a renderer — **Template method** for building the message body.',
+        '`UserPreferences` — channels the user allows.',
+        '`NotificationService` — the facade: resolve channels from prefs, enqueue, hand to workers.',
+        '`ChannelFactory` — picks the channel implementation for a channel type.',
+        'A **retry decorator** wraps any channel to add backoff without touching its code.',
+      ]},
+    ]},
+    { h: 'Flow: decouple accept from deliver', body: [
+      { p: 'Accepting a notification and delivering it are separate concerns. The service validates, renders and **enqueues**; a pool of workers consumes the queue and delivers — so a slow SMS provider never blocks the caller.' },
+      { code: `interface NotificationChannel { void send(Message m); }
+
+// Retry via decoration — any channel gains backoff, none is modified (OCP).
+class RetryingChannel implements NotificationChannel {
+    private final NotificationChannel inner; private final int max;
+    public void send(Message m) {
+        for (int i = 1; ; i++) {
+            try { inner.send(m); return; }
+            catch (TransientException e) {
+                if (i == max) throw e;
+                sleep(backoff(i));
+            }
+        }
+    }
+}
+
+class NotificationService {
+    private final Map<ChannelType, NotificationChannel> channels;  // injected
+    private final Queue queue;
+
+    void notify(User u, String templateId, Map<String,Object> data) {
+        Message base = templates.render(templateId, data);
+        for (ChannelType t : u.preferences().enabledChannels())
+            queue.enqueue(new Job(t, base.forUser(u)));            // async
+    }
+}`, lang: 'java' },
+    ]},
+    { h: 'Follow-ups to expect', body: [
+      { ul: [
+        '*Idempotency / dedup* → a key per (user, event) so a retry or duplicate event sends once.',
+        '*Rate limiting & quiet hours* → another decorator, or a check before enqueue.',
+        '*Delivery status & webhooks* → persist per-job status; providers call back with delivered/bounced.',
+        '*Priority* → separate queues (OTP ≫ marketing).',
+        '*At scale* this becomes the HLD “notification system” — the classes here are one worker’s internals.',
+      ]},
+    ]},
+  ],
+}
+
+const LOGGER = {
+  kind: 'lld', slug: 'logger', title: 'Design a Logging Framework',
+  companies: ['Amazon', 'Adobe', 'Oracle'], difficulty: 'medium', minutes: 14, status: 'ready',
+  summary: 'Levels, pluggable appenders and formatters — the design behind log4j.',
+  sections: [
+    { h: 'Clarify the requirements', body: [
+      { ul: [
+        'Log at **levels**: DEBUG < INFO < WARN < ERROR; a configurable **threshold** drops anything below it.',
+        'Write to multiple **destinations** (console, file, network) at once.',
+        'Pluggable **formatting**; thread-safe; extensible without editing the core.',
+      ]},
+    ]},
+    { h: 'Core design', body: [
+      { ul: [
+        '`LogLevel` enum (ordered). `LogEvent` — level, message, timestamp, thread.',
+        '`Appender` (interface) → `ConsoleAppender`, `FileAppender` — **Strategy**: each knows how to write an event.',
+        '`Formatter` (interface) — turns a `LogEvent` into a string; injected into appenders.',
+        '`Logger` — holds a threshold + a list of appenders; `log(level, msg)` filters, then fans out.',
+        '`LoggerFactory` — **Singleton**-ish registry handing out configured loggers by name.',
+      ]},
+      { callout: 'Real log4j/SLF4J also uses a **Chain of Responsibility** up the logger hierarchy (child → parent) so config is inherited. For an interview, Strategy appenders + level filtering is the core they want.' },
+    ]},
+    { h: 'Implementation', body: [
+      { code: `enum LogLevel { DEBUG, INFO, WARN, ERROR }   // natural order = severity
+
+interface Formatter { String format(LogEvent e); }
+interface Appender  { void append(LogEvent e); }
+
+class ConsoleAppender implements Appender {
+    private final Formatter fmt;
+    ConsoleAppender(Formatter fmt) { this.fmt = fmt; }
+    public synchronized void append(LogEvent e) { System.out.println(fmt.format(e)); }
+}
+
+class Logger {
+    private final LogLevel threshold;
+    private final List<Appender> appenders;      // injected — add/remove freely
+
+    void log(LogLevel level, String msg) {
+        if (level.ordinal() < threshold.ordinal()) return;   // filter cheaply
+        LogEvent e = new LogEvent(level, msg, Instant.now(), Thread.currentThread().getName());
+        for (Appender a : appenders) a.append(e);            // fan out
+    }
+    void info(String m)  { log(LogLevel.INFO, m); }
+    void error(String m) { log(LogLevel.ERROR, m); }
+}`, lang: 'java' },
+    ]},
+    { h: 'Follow-ups to expect', body: [
+      { ul: [
+        '*Async logging* → put events on a ring buffer / queue and let a background thread drain to appenders (the Log4j2 / LMAX approach) — keeps the hot path fast.',
+        '*File rotation* → a `RollingFileAppender` that rolls by size or date.',
+        '*Thread safety* → synchronize the append, or give each appender its own queue.',
+        '*Structured logs* → a JSON `Formatter`; the rest is unchanged.',
+      ]},
+    ]},
+  ],
+}
+
+const CHESS = {
+  kind: 'lld', slug: 'chess', title: 'Design Chess',
+  companies: ['Amazon', 'Google', 'Microsoft'], difficulty: 'hard', minutes: 24, status: 'ready',
+  summary: 'Pieces with their own movement rules, turn flow, and move validation incl. check.',
+  sections: [
+    { h: 'Clarify the requirements', body: [
+      { ul: [
+        '8×8 board; six piece types, each with distinct **movement rules**.',
+        'Two players alternate; a move is legal only if it follows the piece’s rules **and** does not leave your own king in check.',
+        'Detect check, checkmate and stalemate; support special moves (castling, en passant, promotion) as extensions.',
+      ]},
+    ]},
+    { h: 'Core entities', body: [
+      { ul: [
+        '`Board` of 8×8 `Square`s; each square may hold a `Piece`.',
+        '`Piece` (abstract) → `King`, `Queen`, `Rook`, `Bishop`, `Knight`, `Pawn`; each overrides `canMove(board, from, to)` / `candidateMoves(board, from)`.',
+        '`Player`, `Move` (from, to, piece, captured), `Game` with `GameStatus` and a move history.',
+      ]},
+      { callout: 'The design hinges on **polymorphism**: movement lives in each piece subclass, not in a giant `switch (pieceType)` inside the board. Adding a variant piece = a new subclass.' },
+    ]},
+    { h: 'Move validation', body: [
+      { p: 'A move is legal when: (1) the piece’s own rule allows the geometry, (2) the path is clear (except the knight), (3) the target isn’t your own piece, and (4) making the move does not leave **your** king attacked. Point (4) is what beginners miss — validate by simulating the move on a copy and testing for check.' },
+      { code: `abstract class Piece {
+    final Color color;
+    abstract boolean canMove(Board b, Square from, Square to);  // geometry + path
+}
+
+class Bishop extends Piece {
+    boolean canMove(Board b, Square from, Square to) {
+        if (Math.abs(to.row - from.row) != Math.abs(to.col - from.col)) return false;
+        return b.isDiagonalClear(from, to) && !b.hasFriendly(to, color);
+    }
+}
+
+class Game {
+    GameStatus makeMove(Player p, Square from, Square to) {
+        Piece piece = from.piece();
+        if (piece == null || piece.color != p.color()) throw new IllegalMoveException();
+        if (!piece.canMove(board, from, to)) throw new IllegalMoveException();
+
+        Board trial = board.copyWithMove(from, to);
+        if (trial.isKingInCheck(p.color())) throw new IllegalMoveException();  // rule (4)
+
+        board.apply(from, to); history.push(new Move(from, to, piece));
+        Color opp = p.color().opposite();
+        if (board.isKingInCheck(opp))
+            return board.hasLegalMove(opp) ? GameStatus.CHECK : GameStatus.CHECKMATE;
+        return board.hasLegalMove(opp) ? GameStatus.IN_PROGRESS : GameStatus.STALEMATE;
+    }
+}`, lang: 'java' },
+    ]},
+    { h: 'Follow-ups to expect', body: [
+      { ul: [
+        '*Special moves* → castling (king + rook, neither moved, path clear/safe), en passant (needs last move), promotion — each a targeted rule, which is why move history matters.',
+        '*Undo* → **Command / Memento**: each `Move` records enough to reverse it.',
+        '*Checkmate detection* → “king in check AND no legal move removes it” — reuses the same validation.',
+        '*AI opponent* → minimax with alpha-beta over `candidateMoves`.',
+      ]},
+    ]},
+  ],
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const QUESTIONS = {
   lld: [
     PARKING_LOT, ELEVATOR, LRU_CACHE, SPLITWISE, VENDING_MACHINE,
-    { kind: 'lld', slug: 'bookmyshow',        title: 'Design BookMyShow (ticket booking)',   companies: ['Amazon', 'Flipkart'],  difficulty: 'hard',   minutes: 22, status: 'soon', summary: 'Concurrent seat selection and booking with hold/reserve and no double-booking.' },
-    { kind: 'lld', slug: 'tic-tac-toe',       title: 'Design Tic-Tac-Toe / a board game',    companies: ['Amazon', 'Microsoft'], difficulty: 'easy',   minutes: 12, status: 'soon', summary: 'A clean, extensible board-game engine with players, board and win detection.' },
-    { kind: 'lld', slug: 'snake-and-ladder',  title: 'Design Snake & Ladder',                companies: ['Amazon', 'Walmart'],   difficulty: 'easy',   minutes: 12, status: 'soon', summary: 'Dice, board with snakes/ladders, turn order and game loop.' },
-    { kind: 'lld', slug: 'notification-service', title: 'Design a Notification Service',      companies: ['Uber', 'Amazon'],      difficulty: 'medium', minutes: 16, status: 'soon', summary: 'Multi-channel (email/SMS/push) with templates, retries and preferences.' },
-    { kind: 'lld', slug: 'logger',            title: 'Design a Logging Framework',           companies: ['Amazon', 'Adobe'],     difficulty: 'medium', minutes: 14, status: 'soon', summary: 'Levels, pluggable appenders/sinks and the chain-of-responsibility behind log4j.' },
-    { kind: 'lld', slug: 'chess',             title: 'Design Chess',                         companies: ['Amazon', 'Google'],    difficulty: 'hard',   minutes: 24, status: 'soon', summary: 'Pieces with movement rules, board state, turns and check/checkmate.' },
+    BOOKMYSHOW, TIC_TAC_TOE, SNAKE_LADDER, NOTIFICATION_SERVICE, LOGGER, CHESS,
   ],
   hld: [
     URL_SHORTENER, NEWS_FEED, CHAT_SYSTEM, RATE_LIMITER, VIDEO_STREAMING,

@@ -35,6 +35,12 @@ Lumintora teaches engineers to *design systems*, not memorize answers. Content i
 - [Design an LRU Cache](https://www.lumintora.in/interview/lld/lru-cache/): A fixed-capacity cache with O(1) get and put that evicts the least-recently-used entry.
 - [Design Splitwise](https://www.lumintora.in/interview/lld/splitwise/): Model expense sharing among groups with equal/exact/percent splits and a simplified settle-up.
 - [Design a Vending Machine](https://www.lumintora.in/interview/lld/vending-machine/): A vending machine modelled as a state machine: idle → selecting → collecting money → dispensing.
+- [Design BookMyShow (ticket booking)](https://www.lumintora.in/interview/lld/bookmyshow/): Browse shows and book seats with no double-booking — concurrency is the whole problem.
+- [Design Tic-Tac-Toe / a board game](https://www.lumintora.in/interview/lld/tic-tac-toe/): A clean, extensible board-game engine with O(1) win detection — not a hard-coded 3×3.
+- [Design Snake & Ladder](https://www.lumintora.in/interview/lld/snake-and-ladder/): Dice, a board of jumps, turn order and a clean game loop.
+- [Design a Notification Service](https://www.lumintora.in/interview/lld/notification-service/): Multi-channel (email/SMS/push) delivery with templates, user preferences and retries.
+- [Design a Logging Framework](https://www.lumintora.in/interview/lld/logger/): Levels, pluggable appenders and formatters — the design behind log4j.
+- [Design Chess](https://www.lumintora.in/interview/lld/chess/): Pieces with their own movement rules, turn flow, and move validation incl. check.
 
 ## HLD / system-design interview questions (with full solutions)
 - [Design a URL Shortener (TinyURL / bit.ly)](https://www.lumintora.in/interview/hld/url-shortener/): Turn long URLs into short keys with low-latency redirects at read-heavy scale.

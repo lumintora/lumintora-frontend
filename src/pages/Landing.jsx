@@ -7,6 +7,7 @@ import {
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import Seo from '../components/Seo'
+import { HeroSketch, Squiggle, DoodleArrow } from '../components/landing/Sketches'
 import { readyCount as lldReady } from '../lib/lld'
 import { readyCount as hldReady } from '../lib/hld'
 import { QUESTIONS, readyQuestionCount } from '../lib/interview'
@@ -57,20 +58,23 @@ export default function Landing() {
       </nav>
 
       <div className="lz-wrap">
-        {/* Hero — text-forward, straight into the content */}
+        {/* Hero — copy + a hand-drawn system-design sketch */}
         <header className="lp-hero">
-          <span className="chip accent"><Sparkles size={12} /> Free · no sign-in required</span>
-          <h1>Learn system design<br />by <span className="hl">designing systems.</span></h1>
-          <p>HLD, LLD and AI/ML system design — explained clearly, with verified code in five languages and the top MNC interview questions worked through in full. Start reading in one click.</p>
-          <div className="acts">
-            <Link to="/lld" className="btn btn-primary btn-lg"><Boxes size={16} /> Start learning</Link>
-            <Link to="/interview" className="btn btn-outline btn-lg"><FileQuestion size={16} /> Interview questions</Link>
+          <div className="lp-hero-copy">
+            <span className="chip accent"><Sparkles size={12} /> Free · no sign-in required</span>
+            <h1>Learn system design<br />by <span className="hl">designing systems<Squiggle /></span>.</h1>
+            <p>HLD, LLD and AI/ML system design — explained clearly, with verified code in five languages and the top MNC interview questions worked through in full.</p>
+            <div className="acts">
+              <Link to="/lld" className="btn btn-primary btn-lg"><Boxes size={16} /> Start learning</Link>
+              <Link to="/interview" className="btn btn-outline btn-lg"><FileQuestion size={16} /> Interview questions</Link>
+            </div>
+            <div className="hero-note"><span className="hand">no account, no paywall — just open it</span><DoodleArrow /></div>
+            <div className="hchips">
+              <span className="chip">{lldReady()} LLD patterns · 5 languages each</span>
+              <span className="chip">{readyQuestionCount()} interview questions solved</span>
+            </div>
           </div>
-          <div className="hchips">
-            <span className="chip">{lldReady()} LLD patterns, 5 languages each</span>
-            <span className="chip">{readyQuestionCount()} interview questions solved</span>
-            <span className="chip">No account needed</span>
-          </div>
+          <div className="lp-hero-art"><HeroSketch /></div>
         </header>
 
         {/* Pillars — one click to everything */}
@@ -88,6 +92,42 @@ export default function Landing() {
                 <div className="foot"><span>Open</span><ArrowRight size={14} style={{ marginLeft: 'auto' }} /></div>
               </Link>
             ))}
+          </div>
+        </section>
+
+        {/* A real lesson peek — concrete, not marketing */}
+        <section className="lp-sec">
+          <div className="lp-sec-head">
+            <h2>Peek inside a lesson</h2>
+            <p className="sub">Every LLD pattern ships real, runnable code — here's the Singleton, one of five languages.</p>
+          </div>
+          <div className="lp-peek">
+            <div className="code-example">
+              <div className="code-tabs">
+                <span className="code-tab active" style={{ cursor: 'default' }}>Java</span>
+                <span className="code-tab" style={{ opacity: 0.6 }}>Python</span>
+                <span className="code-tab" style={{ opacity: 0.6 }}>Go</span>
+                <span className="code-tab" style={{ opacity: 0.6 }}>TypeScript</span>
+                <span className="code-tab" style={{ opacity: 0.6 }}>C++</span>
+              </div>
+              <pre className="code-body"><code>{`class Config {
+    // Eager, thread-safe: the one instance, created at class load.
+    private static final Config INSTANCE = new Config();
+    private final Map<String, String> values = new HashMap<>();
+    private Config() {}                      // no public constructor
+    static Config getInstance() { return INSTANCE; }
+    void set(String k, String v) { values.put(k, v); }
+    String get(String k) { return values.get(k); }
+}`}</code></pre>
+              <div className="code-out">
+                <div className="code-out-h">Output <span className="code-out-tag">verified · identical in all 5 languages</span></div>
+                <pre>{`same instance: yes\napp.name = Lumintora`}</pre>
+              </div>
+            </div>
+            <aside className="lp-peek-note">
+              <p className="hand">real code — compiled & run, not hand-waved ✦</p>
+              <Link to="/lld/creational/singleton" className="btn btn-outline btn-sm">See all 5 languages <ArrowRight size={14} /></Link>
+            </aside>
           </div>
         </section>
 
