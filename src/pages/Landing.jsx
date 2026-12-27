@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import {
   Network, Boxes, BrainCircuit, FileQuestion, ArrowRight, Check, X, Sparkles,
-  Building2, Plus, Clock, Code2, Gauge,
+  Building2, Plus, Clock, Code2, Gauge, Newspaper, Trophy, PenLine, MapPin, Award,
 } from 'lucide-react'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
@@ -150,6 +150,39 @@ export default function Landing() {
           </div>
         </section>
 
+        {/* Community: blog + hackathons */}
+        <section className="lp-sec">
+          <div className="lp-sec-head"><h2>Built with the community</h2><p className="sub">Learn in public — read and publish engineering write-ups, and find hackathons to build in.</p></div>
+          <div className="community-grid">
+            <Link to="/blog" className="card hover community-card">
+              <span className="ico" style={{ background: 'color-mix(in srgb, var(--accent) 14%, transparent)', color: 'var(--accent-ink)' }}><Newspaper size={20} /></span>
+              <h3>Community blog</h3>
+              <p>Every profile can write and publish — system design, LLD, AI/ML, interview experiences. Completely free, read by engineers.</p>
+              <span className="community-link">Read &amp; write posts <ArrowRight size={14} /></span>
+            </Link>
+            <Link to="/hackathons" className="card hover community-card">
+              <span className="ico" style={{ background: 'color-mix(in srgb, var(--amber) 16%, transparent)', color: 'var(--amber)' }}><Trophy size={20} /></span>
+              <h3>Hackathons</h3>
+              <p>Discover and host hackathons — <strong>free for colleges</strong>, and open to corporates. Post yours, reach engineers, manage it in one place.</p>
+              <span className="community-link">Explore &amp; host <ArrowRight size={14} /></span>
+            </Link>
+          </div>
+
+          {/* Blog competition banner */}
+          <div className="compete">
+            <div className="compete-copy">
+              <span className="chip accent"><Award size={13} /> Blog Competition · live</span>
+              <h3>Write. Publish. Get read.</h3>
+              <p>Enter the Lumintora Blog Competition — publish your best engineering write-up and get it in front of the community. Free to enter, open to everyone, every month.</p>
+              <div className="acts">
+                <Link to="/blog" className="btn btn-primary"><PenLine size={15} /> Start writing</Link>
+                <Link to="/blog" className="btn btn-outline">See entries</Link>
+              </div>
+            </div>
+            <div className="compete-badge"><Award size={46} /><b>Monthly</b><span>free to enter</span></div>
+          </div>
+        </section>
+
         {/* Solved questions */}
         <section className="lp-sec">
           <div className="lp-sec-head row">
@@ -203,6 +236,7 @@ export default function Landing() {
             <div className="about">
               <Logo size={24} dark="var(--text-2)" surface="var(--bg)" />
               <p>Learn to design systems, not memorize answers. HLD, LLD and AI/ML system design — free and open.</p>
+              <p className="foot-loc"><MapPin size={13} /> Bengaluru, India</p>
             </div>
             <div><h5>Learn</h5><Link to="/hld">HLD Studio</Link><Link to="/lld">LLD Workshop</Link><Link to="/ai-systems">AI/ML Systems</Link><Link to="/interview">Interview Questions</Link></div>
             <div><h5>Community</h5><Link to="/blog">Blog</Link><Link to="/hackathons">Hackathons</Link><Link to="/lld/workshop">Class designer</Link><Link to="/hld/canvas">Architecture canvas</Link></div>

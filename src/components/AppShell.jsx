@@ -166,7 +166,7 @@ function ShellFooter() {
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
         </nav>
-        <span className="sf-copy">© {year} Lumintora · Engineering systems, not answers.</span>
+        <span className="sf-copy">© {year} Lumintora · Bengaluru, India</span>
       </div>
     </footer>
   )
