@@ -1167,3 +1167,21 @@
 .il-figure-body { padding: clamp(20px, 3vw, 36px); display: flex; align-items: center; justify-content: center; }
 .il-figure figcaption { padding: 11px 18px; border-top: 1px solid var(--hairline); background: var(--bg-2); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); text-align: center; }
 .lp2-figure { max-width: 860px; margin: clamp(38px, 6vw, 60px) auto 0; }
+
+/* ═══ Slim in-app footer (dashboard & learning pages) ════════════════════ */
+.shell-foot { background: var(--bg-1); border-top: 1px solid var(--border); margin-left: var(--rail-w); }
+.shell-foot .inner {
+  max-width: var(--maxw); margin: 0 auto; padding: 16px 26px;
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  grid-template-columns: none;
+}
+.sf-brand { display: inline-flex; flex-shrink: 0; opacity: 0.9; }
+.sf-links { display: flex; gap: 20px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.sf-links a { font-size: 13px; color: var(--text-2); }
+.sf-links a:hover { color: var(--text); }
+.sf-copy { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); flex-shrink: 0; }
+@media (max-width: 860px) { .shell-foot { margin-left: 0; } }
+@media (max-width: 600px) {
+  .shell-foot .inner { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; }
+  .sf-copy { order: 3; }
+}
