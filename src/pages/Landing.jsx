@@ -7,6 +7,7 @@ import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import Seo from '../components/Seo'
 import { Squiggle } from '../components/landing/Sketches'
+import { HeroSystemDiagram, FiveLangsDiagram, SolutionFlowDiagram, GradedCanvasDiagram } from '../components/landing/Illustrations'
 import { readyCount as lldReady } from '../lib/lld'
 import { QUESTIONS, readyQuestionCount } from '../lib/interview'
 import '../styles/app.css'
@@ -31,15 +32,12 @@ const FAQ = [
   { q: 'Which topics are covered?', a: 'High-level system design (HLD), low-level / object-oriented design (LLD), production AI/ML systems, and the LLD + HLD design questions asked at Amazon, Google, Meta, Microsoft, Uber and more.' },
 ]
 
-function Shot({ src, alt, url }) {
+function Figure({ children, caption }) {
   return (
-    <div className="browser-frame">
-      <div className="bf-bar">
-        <span className="bf-dots"><i /><i /><i /></span>
-        <span className="bf-url">{url}</span>
-      </div>
-      <img src={src} alt={alt} loading="lazy" />
-    </div>
+    <figure className="il-figure">
+      <div className="il-figure-body">{children}</div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
   )
 }
 
@@ -77,8 +75,9 @@ export default function Landing() {
             <Link to="/lld" className="btn btn-primary btn-lg"><Boxes size={16} /> Start learning</Link>
             <Link to="/interview" className="btn btn-outline btn-lg"><FileQuestion size={16} /> Interview questions</Link>
           </div>
-          <Shot src="/img/app-code.jpg" url="lumintora.in/lld/creational/singleton"
-            alt="A Lumintora lesson showing the Singleton pattern with code tabs for Java, Python, Go, TypeScript and C++" />
+          <div className="lp2-figure"><Figure caption="One design, graded against throughput, latency and failure.">
+            <HeroSystemDiagram />
+          </Figure></div>
         </header>
 
         {/* Stats strip */}
@@ -88,8 +87,25 @@ export default function Landing() {
           <div className="stat"><b>100%</b><span>free — no account, no paywall</span></div>
         </section>
 
-        {/* Feature: interview solutions */}
+        {/* Feature: verified code in five languages */}
         <section className="feature-row">
+          <div className="feature-copy">
+            <span className="eyebrow">LLD Workshop</span>
+            <h2>Verified code, in five languages</h2>
+            <p>Every SOLID principle and design pattern ships a complete example in Java, Python, Go, TypeScript and C++ — each one compiled and run, and required to print byte-for-byte identical output. The code you learn from is proven, not hand-waved.</p>
+            <ul className="feature-list">
+              <li><Check size={16} color="var(--green)" /> SOLID + the Gang-of-Four patterns</li>
+              <li><Check size={16} color="var(--green)" /> One design, five idiomatic implementations</li>
+              <li><Check size={16} color="var(--green)" /> Automated cross-language verification</li>
+            </ul>
+            <Link to="/lld" className="btn btn-outline">Open LLD Workshop <ArrowRight size={15} /></Link>
+          </div>
+          <Figure caption="Five implementations, one verified output."><FiveLangsDiagram /></Figure>
+        </section>
+
+        {/* Feature: interview solutions */}
+        <section className="feature-row rev">
+          <Figure caption="Every question, worked the way an interviewer wants."><SolutionFlowDiagram /></Figure>
           <div className="feature-copy">
             <span className="eyebrow">Interview questions</span>
             <h2>Worked solutions, not flashcards</h2>
@@ -101,14 +117,10 @@ export default function Landing() {
             </ul>
             <Link to="/interview" className="btn btn-outline">Browse all questions <ArrowRight size={15} /></Link>
           </div>
-          <Shot src="/img/app-interview.jpg" url="lumintora.in/interview/hld/url-shortener"
-            alt="A fully solved system-design interview question on Lumintora" />
         </section>
 
         {/* Feature: graded canvas */}
-        <section className="feature-row rev">
-          <Shot src="/img/app-hld.jpg" url="lumintora.in/hld"
-            alt="The HLD Studio curriculum and architecture canvas on Lumintora" />
+        <section className="feature-row">
           <div className="feature-copy">
             <span className="eyebrow">HLD Studio</span>
             <h2>Prove the design, don’t just read it</h2>
@@ -120,6 +132,7 @@ export default function Landing() {
             </ul>
             <Link to="/hld" className="btn btn-outline">Open HLD Studio <ArrowRight size={15} /></Link>
           </div>
+          <Figure caption="Lay it out, get a deterministic grade."><GradedCanvasDiagram /></Figure>
         </section>
 
         {/* Pillars */}

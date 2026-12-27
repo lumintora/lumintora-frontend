@@ -1135,3 +1135,35 @@
   .feature-row.rev .feature-copy { order: 0; }
   .feature-copy { max-width: none; }
 }
+
+/* ═══ Designed homepage illustrations (bespoke SVG diagrams) ══════════════ */
+.il { width: 100%; height: auto; display: block; }
+.il-node { fill: var(--bg-1); stroke: var(--border-2); stroke-width: 1.5; }
+.il-node-ac { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+.il-edge { fill: none; stroke: var(--border-2); stroke-width: 1.8; }
+.il-edge-ac { fill: none; stroke: var(--accent); stroke-width: 2; }
+.il-arrow { fill: var(--border-2); }
+.il-arrow-ac { fill: var(--accent); }
+.il-label { fill: var(--text); font-family: var(--font-mono); font-size: 14px; }
+.il-label-ac { fill: var(--accent-ink); font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+.il-label-sm { fill: var(--text); font-family: var(--font-mono); font-size: 12px; }
+.il-chip-bg { fill: var(--bg-2); stroke: var(--border); stroke-width: 1; }
+.il-chip-tx { fill: var(--text-2); font-family: var(--font-mono); font-size: 12px; }
+.il-gauge-track { fill: none; stroke: var(--border-2); stroke-width: 6; }
+.il-gauge-fill { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+.il-num, .il-num-sm { fill: var(--text); font-family: var(--font-display); font-size: 30px; font-weight: 650; }
+.il-cap { fill: var(--text-3); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; }
+.il-check-bg { fill: var(--green-soft); }
+.il-check { fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.il-step { fill: var(--bg-1); stroke: var(--border-2); stroke-width: 1.5; }
+.il-step-ac { fill: var(--bg-1); stroke: var(--accent); stroke-width: 2; }
+.il-step-n { fill: var(--text); font-family: var(--font-mono); font-size: 12px; }
+.il-canvas { fill: var(--bg-2); stroke: var(--border); stroke-width: 1.5; }
+.il-score { fill: var(--bg-1); stroke: var(--border-2); stroke-width: 1.5; }
+.il-meter-track { fill: var(--border-2); }
+.il-meter-fill { fill: var(--accent); }
+
+.il-figure { margin: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-1); box-shadow: var(--shadow-sm); overflow: hidden; }
+.il-figure-body { padding: clamp(20px, 3vw, 36px); display: flex; align-items: center; justify-content: center; }
+.il-figure figcaption { padding: 11px 18px; border-top: 1px solid var(--hairline); background: var(--bg-2); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); text-align: center; }
+.lp2-figure { max-width: 860px; margin: clamp(38px, 6vw, 60px) auto 0; }
