@@ -1,5 +1,6 @@
 import { useParams, Link, Navigate } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
+import Seo from '../../components/Seo'
 import { SECTIONS, TOPICS, findTopic } from '../../lib/hld'
 import { ArrowRight, ArrowLeft, Clock, Lock, CheckCircle2, Hammer, BookOpen } from 'lucide-react'
 
@@ -34,6 +35,11 @@ function SectionList({ section }) {
   const list = TOPICS[section.key] || []
   return (
     <AppShell crumbs={[{ label: 'HLD Studio', to: '/hld' }, { label: section.title }]}>
+      <Seo
+        title={`${section.title} — High-Level / System Design (HLD) | Lumintora`}
+        description={`${section.blurb}`}
+        path={`/hld/${section.key}`}
+      />
       <div className="pagehead">
         <span className="eyebrow">HLD · {section.title}</span>
         <h1>{section.title}</h1>
@@ -72,6 +78,12 @@ function Reader({ section, topic }) {
   const next = list.slice(idx + 1).find(t => t.status === 'ready')
   return (
     <AppShell crumbs={[{ label: 'HLD Studio', to: '/hld' }, { label: section.title, to: `/hld/${section.key}` }, { label: topic.title }]}>
+      <Seo
+        title={`${topic.title} — System Design (HLD) explained | Lumintora`}
+        description={`${topic.summary || topic.title}. A clear high-level / system design explanation. Free HLD learning, no sign-in.`}
+        path={`/hld/${section.key}/${topic.key}`}
+        type="article"
+      />
       <Link to={`/hld/${section.key}`} className="btn btn-ghost btn-sm" style={{ marginBottom: 18 }}>
         <ArrowLeft size={14} /> {section.title}
       </Link>

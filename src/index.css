@@ -1,151 +1,148 @@
 /* ════════════════════════════════════════════════════════════════════
-   LUMINTORA — Engineering workspace design foundation
-   Dark graphite · restrained blue/violet · hairline borders · subtle depth
-   See docs/design-system.md for the rationale behind every token.
+   LUMINTORA — design foundation
+   Warm, editorial, flat. Hairline borders, crisp corners, generous space.
+   No gradients, no glows, no texture — solid tokens only.
+   Palette direction adapted from proofline.sh; brand accent kept violet.
    ════════════════════════════════════════════════════════════════════ */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* ── Surfaces: graphite stack, from the page floor up ──────────────── */
-  --bg:      #0a0c10;   /* page floor */
-  --bg-1:    #0f1217;   /* primary panel */
-  --bg-2:    #14181f;   /* raised panel / card */
-  --bg-3:    #1b2029;   /* inputs, hover, wells */
-  --bg-4:    #232a35;   /* strong hover / active */
-  --bg-elev: #14181f;
-  --bg-ink:  #07090c;   /* code / terminal */
+  /* ── Surfaces: warm near-black stack ───────────────────────────────── */
+  --bg:      #17171b;   /* page canvas */
+  --bg-1:    #1f1f24;   /* primary surface / card */
+  --bg-2:    #27272d;   /* quiet surface / raised */
+  --bg-3:    #30303a;   /* inputs, hover, wells */
+  --bg-4:    #3b3b45;   /* strong hover / active */
+  --bg-elev: #1f1f24;
+  --bg-ink:  #121216;   /* code / terminal */
 
-  /* ── Lines: minimal, hairline, mostly light-on-dark ────────────────── */
+  /* ── Lines: hairline, warm ─────────────────────────────────────────── */
   --ink:           rgba(255,255,255,0.10);
-  --border:        rgba(255,255,255,0.08);
-  --border-2:      rgba(255,255,255,0.14);
-  --hairline:      rgba(255,255,255,0.055);
+  --border:        #3f3d47;
+  --border-2:      #4c4a56;
+  --hairline:      rgba(255,255,255,0.06);
 
-  /* ── Text: cool near-white, three steps down ───────────────────────── */
-  --text:   #e9ecf3;
-  --text-2: #9aa4b6;
-  --text-3: #626c7e;
+  /* ── Text: warm near-white, three steps down ───────────────────────── */
+  --text:   #f2f1ed;
+  --text-2: #bcbac1;
+  --text-3: #85838c;
   --text-on-accent: #ffffff;
 
-  /* ── Accent: THE LUMINTORA VIOLET (#7140ff, from the logo). Source of ─
-       truth for actions, active nav, focus, selection. Never a hero wash. ─ */
-  --accent:        #7140ff;   /* brand violet — primary action */
+  /* ── Accent: THE LUMINTORA VIOLET (#7140ff). Flat — no glow/gradient. ─ */
+  --accent:        #7140ff;
   --accent-hover:  #5e2cf0;
-  --accent-2:      #8b6bff;   /* lighter violet — secondary / highlight */
-  --accent-ink:    #b7a4ff;   /* brand violet, legible as text on graphite */
-  --accent-soft:   rgba(113,64,255,0.14);
-  --accent-softer: rgba(113,64,255,0.08);
-  --accent-border: rgba(113,64,255,0.32);
-  --border-accent: rgba(113,64,255,0.36);
-  --accent-glow:   rgba(113,64,255,0.30);
+  --accent-2:      #8b6bff;
+  --accent-ink:    #b7a4ff;
+  --accent-soft:   rgba(113,64,255,0.16);
+  --accent-softer: rgba(113,64,255,0.09);
+  --accent-border: rgba(113,64,255,0.34);
+  --border-accent: rgba(113,64,255,0.40);
+  --accent-glow:   rgba(113,64,255,0);   /* glow disabled */
 
-  /* ── Functional signal colours, tuned for dark ─────────────────────── */
-  --green:  #3ecf8e;  --green-soft: rgba(62,207,142,0.12);
-  --amber:  #e3b341;  --amber-soft: rgba(227,179,65,0.12);
-  --rose:   #ff6b6b;  --rose-soft:  rgba(255,107,107,0.12);
-  --cyan:   #4ac2e0;  --cyan-soft:  rgba(74,194,224,0.12);
+  /* ── Functional signal colours (warm, proofline-tuned) ─────────────── */
+  --green:  #4fb06f;  --green-soft: rgba(79,176,111,0.14);
+  --amber:  #d8a640;  --amber-soft: rgba(216,166,64,0.14);
+  --rose:   #e0685a;  --rose-soft:  rgba(224,104,90,0.14);
+  --cyan:   #4d8fc9;  --cyan-soft:  rgba(77,143,201,0.14);
   --violet: #8b6bff;  --violet-soft: rgba(139,107,255,0.14);
 
-  /* legacy aliases kept so pre-existing pages resolve on the dark theme */
+  /* legacy aliases kept so pre-existing pages resolve */
   --accent-3: var(--green);
   --accent-warn: var(--amber);
   --accent-danger: var(--rose);
   --accent-cyan: var(--cyan);
 
-  /* flat brand fills — no visible gradient (brief: no gradient hero) */
-  --grad:      linear-gradient(135deg, var(--accent), var(--accent));
-  --grad-deep: linear-gradient(135deg, var(--accent-hover), var(--accent-hover));
+  /* flat brand fills (kept as flat gradients so background-image usages stay valid) */
+  --grad:      linear-gradient(0deg, var(--accent), var(--accent));
+  --grad-deep: linear-gradient(0deg, var(--accent-hover), var(--accent-hover));
 
-  /* ── Radius scale ──────────────────────────────────────────────────── */
-  --radius:    10px;
-  --radius-lg: 14px;
-  --radius-sm: 7px;
-  --radius-xs: 5px;
+  /* ── Radius scale: crisp ───────────────────────────────────────────── */
+  --radius:    8px;
+  --radius-lg: 10px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
 
-  /* ── Type: distinctive display, precise UI sans, mono for data ─────── */
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono:    'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  /* ── Type: Geist + Schibsted Grotesk display, Geist Mono for data ──── */
+  --font-display: 'Schibsted Grotesk', 'Geist', 'Inter', system-ui, sans-serif;
+  --font-body:    'Geist', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
 
-  /* ── Material: what stops surfaces reading flat/AI-generated ───────── */
-  --panel-grad: linear-gradient(180deg, rgba(255,255,255,0.028), rgba(255,255,255,0) 140px);
-  --edge-top:   inset 0 1px 0 rgba(255,255,255,0.06);
-  --edge-top-strong: inset 0 1px 0 rgba(255,255,255,0.10);
-  --accent-grad: linear-gradient(180deg, #8158ff, #6835ee);
-  --glow: radial-gradient(60% 80% at 50% 0%, var(--accent-glow), transparent 70%);
+  /* ── Material: flat. No panel overlays, no insets, no glow. ────────── */
+  --panel-grad: none;
+  --edge-top:   0 0 0 0 transparent;        /* valid no-op in box-shadow lists */
+  --edge-top-strong: 0 0 0 0 transparent;
+  --accent-grad: linear-gradient(0deg, var(--accent), var(--accent));
+  --glow: none;
 
-  /* ── Elevation: soft, directional — never hard brutalist offsets ───── */
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.45);
-  --shadow:    0 6px 24px -8px rgba(0,0,0,0.6);
-  --shadow-lg: 0 24px 64px -20px rgba(0,0,0,0.78);
-  --shadow-accent: 0 10px 34px -12px var(--accent-glow);
+  /* ── Elevation: soft and sparing ───────────────────────────────────── */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+  --shadow:    0 4px 16px -10px rgba(0,0,0,0.55);
+  --shadow-lg: 0 20px 48px -24px rgba(0,0,0,0.62);
+  --shadow-accent: 0 0 0 0 transparent;
 
   /* ── Motion ────────────────────────────────────────────────────────── */
   --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
   --spring: 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* surfaces that stay constant across modes (dark IDE code + canvas) */
-  --code-bg:   #07090c;
-  --code-text: #e9ecf3;
-  --field-bg:  #07090c;      /* form inputs (dark well in dark mode) */
-  --topbar-bg: rgba(10,12,16,0.72);
-  --nav-bg:    rgba(10,12,16,0.70);
-  --grid-line: rgba(255,255,255,0.014);
+  /* surface constants */
+  --code-bg:   #121216;
+  --code-text: #f2f1ed;
+  --field-bg:  #121216;
+  --topbar-bg: rgba(23,23,27,0.75);
+  --nav-bg:    rgba(23,23,27,0.72);
+  --grid-line: transparent;
 
   /* layout rhythm */
   --rail-w: 248px;
   --topbar-h: 60px;
-  --maxw: 1240px;
+  --maxw: 1200px;
 
   color-scheme: dark;
 }
 
-/* ── Light theme — same brand violet, paper neutrals ──────────────────── */
+/* ── Light theme — warm paper (default) ───────────────────────────────── */
 :root[data-mode="light"] {
-  --bg:      #f7f4ee;   /* warm cream paper */
-  --bg-1:    #fffdf8;   /* warm white panel */
-  --bg-2:    #f2ede3;
-  --bg-3:    #ebe4d6;
-  --bg-4:    #e1d8c6;
-  --bg-elev: #fffdf8;
+  --bg:      #f8f7f5;   /* warm canvas */
+  --bg-1:    #ffffff;   /* surface / card */
+  --bg-2:    #eeece9;   /* quiet surface */
+  --bg-3:    #e7e4dd;
+  --bg-4:    #ddd9d1;
+  --bg-elev: #ffffff;
+  --bg-ink:  #1b1b20;
 
-  --ink:      rgba(38,30,22,0.14);
-  --border:   rgba(38,30,22,0.10);
-  --border-2: rgba(38,30,22,0.17);
-  --hairline: rgba(38,30,22,0.06);
+  --ink:      rgba(39,39,44,0.14);
+  --border:   #dcd9d5;
+  --border-2: #cbc7c0;
+  --hairline: rgba(39,39,44,0.07);
 
-  --text:   #221d26;   /* warm near-black */
-  --text-2: #5f5749;
-  --text-3: #978d7c;
+  --text:   #27272c;   /* ink */
+  --text-2: #626168;   /* muted */
+  --text-3: #938f88;
 
-  --accent-ink:    #5b30d8;   /* brand violet, legible on paper */
+  --accent-ink:    #5b30d8;   /* violet, legible on paper */
   --accent-soft:   rgba(113,64,255,0.10);
   --accent-softer: rgba(113,64,255,0.05);
   --accent-border: rgba(113,64,255,0.26);
-  --border-accent: rgba(113,64,255,0.32);
-  --accent-glow:   rgba(113,64,255,0.22);
+  --border-accent: rgba(113,64,255,0.30);
+  --accent-glow:   rgba(113,64,255,0);
 
-  --green-soft: rgba(15,140,96,0.12);
-  --amber-soft: rgba(176,110,20,0.15);
-  --rose-soft:  rgba(205,60,60,0.12);
-  --cyan-soft:  rgba(14,130,170,0.12);
+  --green-soft: rgba(36,99,64,0.12);
+  --amber-soft: rgba(169,112,26,0.14);
+  --rose-soft:  rgba(172,66,47,0.12);
+  --cyan-soft:  rgba(14,110,150,0.12);
   --violet-soft: rgba(113,64,255,0.10);
-  --green: #0e8c60; --amber: #b06e14; --rose: #cd3c3c; --cyan: #0e82aa; --violet: #6a45f5;
+  --green: #246340; --amber: #a9701a; --rose: #ac422f; --cyan: #0e6e96; --violet: #6a45f5;
 
-  --field-bg:  #fffdf8;
-  --topbar-bg: rgba(250,247,240,0.82);
-  --nav-bg:    rgba(250,247,240,0.78);
-  --grid-line: rgba(38,30,22,0.028);
-  --panel-grad: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 150px);
-  --edge-top:   inset 0 1px 0 rgba(255,255,255,0.9);
-  --edge-top-strong: inset 0 1px 0 rgba(255,255,255,0.6);
-  --accent-grad: linear-gradient(180deg, #7f52ff, #6835ee);
+  --field-bg:  #ffffff;
+  --topbar-bg: rgba(248,247,245,0.85);
+  --nav-bg:    rgba(248,247,245,0.80);
+  --grid-line: transparent;
 
-  --shadow-sm: 0 1px 2px rgba(38,30,22,0.07);
-  --shadow:    0 8px 26px -12px rgba(38,30,22,0.16);
-  --shadow-lg: 0 28px 64px -26px rgba(38,30,22,0.24);
-  --shadow-accent: 0 12px 32px -14px rgba(113,64,255,0.26);
+  --shadow-sm: 0 1px 2px rgba(39,39,44,0.06);
+  --shadow:    0 6px 20px -12px rgba(39,39,44,0.14);
+  --shadow-lg: 0 24px 56px -28px rgba(39,39,44,0.20);
+  --shadow-accent: 0 0 0 0 transparent;
 }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -160,26 +157,13 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
   min-height: 100vh;
-  /* precise, barely-there engineering grid on the page floor */
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: -1px -1px;
 }
-
-/* Fine film grain over everything — subtle materiality, not texture-for-show. */
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-:root[data-mode="light"] body::before { opacity: 0.02; }
 
 h1,h2,h3,h4,h5,h6 {
   font-family: var(--font-display);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   color: var(--text);
   font-optical-sizing: auto;
 }
@@ -188,15 +172,15 @@ a { color: inherit; text-decoration: none; }
 button { cursor: pointer; font-family: var(--font-body); color: inherit; }
 input, textarea, select { font-family: var(--font-body); }
 code, pre, kbd { font-family: var(--font-mono); }
-::selection { background: rgba(113,64,255,0.34); color: #fff; }
+::selection { background: rgba(113,64,255,0.26); color: inherit; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 11px; height: 11px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #262d38; border-radius: 100px; border: 3px solid var(--bg); background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: #333c4a; background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 100px; border: 3px solid var(--bg); background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); background-clip: padding-box; }
 
 /* Animations */
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -214,8 +198,8 @@ code, pre, kbd { font-family: var(--font-mono); }
 
 .eyebrow, .section-label {
   font-family: var(--font-mono);
-  font-size: 11.5px; font-weight: 500; letter-spacing: 0.16em;
-  text-transform: uppercase; color: var(--accent-ink);
+  font-size: 11.5px; font-weight: 500; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--text-3);
 }
 
 .surface {

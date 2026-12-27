@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
+import Seo from '../../components/Seo'
 import { SECTIONS, TOPICS, FLAGSHIP, topicCount, readyCount } from '../../lib/hld'
 import {
   Network, PenTool, Gauge, ArrowRight, Layers, Boxes, GitBranch,
@@ -14,6 +15,11 @@ const SECTION_ICON = {
 export default function HldStudio() {
   return (
     <AppShell crumbs={[{ label: 'HLD Studio' }]}>
+      <Seo
+        title="HLD — High-Level System Design: Curriculum & Architecture Canvas | Lumintora"
+        description="Learn high-level design (HLD) and system design: capacity estimation, scalable architecture, distributed systems and reliability — then prove it on a live architecture canvas graded by a deterministic model. Free, no sign-in."
+        path="/hld"
+      />
       <div className="pagehead">
         <span className="eyebrow">HLD Studio</span>
         <h1>High-level system design</h1>

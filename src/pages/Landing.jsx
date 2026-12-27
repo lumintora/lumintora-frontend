@@ -1,160 +1,152 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Network, Boxes, BrainCircuit, FlaskConical, Swords, ArrowRight, Check, X,
-  Gauge, PenTool, Plus, Sparkles,
+  Network, Boxes, BrainCircuit, FileQuestion, ArrowRight, Check, X,
+  Sparkles, Building2, Plus, Clock, Code2,
 } from 'lucide-react'
-import { topicCount, readyCount, SECTIONS } from '../lib/hld'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
-import { CanvasViz, ClassViz, PipelineViz, IncidentViz, ArenaViz } from '../components/landing/Visuals'
+import Seo from '../components/Seo'
+import { readyCount as lldReady } from '../lib/lld'
+import { readyCount as hldReady } from '../lib/hld'
+import { QUESTIONS, readyQuestionCount } from '../lib/interview'
 import '../styles/app.css'
 
-const TABS = [
-  { id: 'hld', tag: 'HLD Studio', c: 'var(--accent)', Icon: Network, Viz: CanvasViz,
-    title: 'Design architectures on a graded canvas',
-    desc: 'Lay out services, caches, queues and datastores, wire them, and have the design graded against throughput, p99 latency and single-node failure.',
-    items: ['Interactive component canvas', 'Deterministic grading, never a vibe', 'Capacity calculator + version history'] },
-  { id: 'lld', tag: 'LLD Workshop', c: 'var(--cyan)', Icon: Boxes, Viz: ClassViz,
-    title: 'Model objects, then defend the design',
-    desc: 'Build classes, members and relationships, then get a deterministic SOLID critique that catches god classes, missing abstractions and the strategy shape.',
-    items: ['Class & relationship designer', 'SOLID / object-modelling critique', 'A score you can actually improve'] },
-  { id: 'aiml', tag: 'AI/ML Systems', c: 'var(--green)', Icon: BrainCircuit, Viz: PipelineViz,
-    title: 'The infrastructure around the model',
-    desc: 'Study the real stacks behind RAG, serving, agents and training — the components, the decisions, and the failure modes that decide production survival.',
-    items: ['RAG & retrieval architecture', 'Serving, scaling & cost', 'Agents, evaluation & reliability'] },
-  { id: 'labs', tag: 'Engineering Labs', c: 'var(--rose)', Icon: FlaskConical, Viz: IncidentViz,
-    title: 'Operate systems under real failure',
-    desc: 'Walk into a failing production system, apply mitigations, and watch deterministic metrics resolve back inside their SLOs.',
-    items: ['Fault-injection scenarios', 'Mitigations mapped to metrics', 'Reproducible outcomes'] },
-  { id: 'arena', tag: 'Design Arena', c: 'var(--amber)', Icon: Swords, Viz: ArenaViz,
-    title: 'Trade-offs against the clock',
-    desc: 'Timed, progressive design-decision challenges that score the reasoning an interviewer actually probes — with a real explanation every time.',
-    items: ['Warm-up → Interview → Senior', 'Per-competency scoring', 'An explanation after every call'] },
+const PILLARS = [
+  { to: '/hld', Icon: Network, c: 'var(--accent)', title: 'HLD Studio',
+    desc: 'High-level system design — capacity estimation, scalable architecture, and a live architecture canvas graded by a deterministic model.' },
+  { to: '/lld', Icon: Boxes, c: 'var(--cyan)', title: 'LLD Workshop',
+    desc: 'SOLID principles and design patterns, each with a working, verified example in Java, Python, Go, TypeScript and C++.' },
+  { to: '/ai-systems', Icon: BrainCircuit, c: 'var(--green)', title: 'AI/ML Systems',
+    desc: 'Production ML architecture — RAG, model serving, agents and training: the real stacks, decisions and failure modes.' },
+  { to: '/interview', Icon: FileQuestion, c: 'var(--amber)', title: 'Interview Questions',
+    desc: 'Top MNC LLD & HLD questions, each worked through in full — requirements, APIs, data model, architecture, follow-ups.' },
 ]
 
-const STEPS = [
-  { n: '1', title: 'Read the brief', desc: 'Requirements and non-functional targets stated as numbers you can design against.' },
-  { n: '2', title: 'Estimate capacity', desc: 'Turn the traffic figure into servers, storage and bandwidth with defensible arithmetic.' },
-  { n: '3', title: 'Design & implement', desc: 'Lay it out on the canvas or model the classes — the way a senior engineer works.' },
-  { n: '4', title: 'Get graded & defend', desc: 'A deterministic model scores it and names exactly how it fails in production.' },
-]
+const DIFF_CLASS = { Easy: 'green', Medium: 'amber', Hard: 'rose' }
 
 const FAQ = [
-  { q: 'How is Lumintora different from LeetCode or interview-prep sites?', a: 'Those train you to recognise patterns and recall answers. Lumintora makes you design, implement and operate real systems, then grades the result deterministically and makes you defend the trade-offs — the work itself, not a memorised solution.' },
-  { q: 'What does “deterministic grading” mean?', a: 'Every evaluation comes from a documented model with fixed assumptions. The same design always produces the same throughput, latency and availability figures — there is no black-box score and nothing is fabricated.' },
-  { q: 'Do I need to install anything?', a: 'No. Everything — the architecture canvas, the class designer, the incident simulator and the timed arena — runs in the browser.' },
-  { q: 'Is it free to start?', a: 'Yes. Create an account and open the architecture canvas immediately; no card required.' },
-  { q: 'Which disciplines are covered?', a: 'High-level system design (HLD), low-level / object-oriented design (LLD) and production AI/ML systems, plus hands-on reliability labs and timed interview-style challenges.' },
+  { q: 'Do I need to sign in?', a: 'No. Every learning surface — HLD, LLD, AI/ML systems and all the solved interview questions, plus the interactive tools — is free to read and use without an account.' },
+  { q: 'How is this different from LeetCode / interview-prep sites?', a: 'Those train you to recall patterns. Lumintora teaches you to design and reason about real systems, with worked solutions, verified multi-language code, and deterministic grading on the interactive tools.' },
+  { q: 'Is the code real?', a: 'Yes. Every LLD example is compiled and run in five languages (Java, Python, Go, TypeScript, C++) and must produce identical output — the output you see is verified, not hand-written.' },
+  { q: 'Which topics are covered?', a: 'High-level system design (HLD), low-level / object-oriented design (LLD), production AI/ML systems, and the LLD + HLD design questions asked at Amazon, Google, Meta, Microsoft, Uber and more.' },
 ]
 
 export default function Landing() {
-  const [tab, setTab] = useState('hld')
-  const active = TABS.find(t => t.id === tab)
-  const Viz = active.Viz
+  const questions = [...QUESTIONS.hld, ...QUESTIONS.lld].filter(q => q.status === 'ready')
 
   return (
     <div className="lp">
+      <Seo
+        title="Lumintora — Learn HLD, LLD & AI/ML System Design (Free, No Sign-in)"
+        description="Learn high-level (HLD) and low-level (LLD) system design and AI/ML systems with clear explanations, verified code in 5 languages, and top MNC interview questions fully solved. Free, no sign-in."
+        path="/"
+      />
+
       <nav className="lz-nav">
         <div className="lz-nav-inner">
           <Link to="/" className="brand" aria-label="Lumintora"><Logo size={26} dark="var(--text-2)" surface="var(--bg)" /></Link>
-          <div className="links"><a href="#workspaces">Workspaces</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
+          <div className="links">
+            <Link to="/hld">HLD</Link><Link to="/lld">LLD</Link><Link to="/ai-systems">AI/ML</Link><Link to="/interview">Interview Qs</Link>
+          </div>
           <div className="spacer" />
           <ThemeToggle />
           <Link to="/login" className="btn btn-ghost btn-sm">Sign in</Link>
-          <Link to="/register" className="btn btn-primary btn-sm">Get started</Link>
+          <Link to="/lld" className="btn btn-primary btn-sm">Start free</Link>
         </div>
       </nav>
 
       <div className="lz-wrap">
-        {/* Asymmetric hero: editorial copy + live product */}
-        <header className="lz-hero2">
-          <div className="copy">
-            <span className="eyebrow"><span className="chip accent"><Gauge size={12} /> Precision engineering atelier</span></span>
-            <h1>Engineering Systems.<br /><span className="hl">Not Memorizing Answers.</span></h1>
-            <p>Develop the ability to design, implement and reason about production-grade software systems through realistic engineering challenges — graded deterministically, never faked.</p>
-            <div className="acts">
-              <Link to="/register" className="btn btn-primary btn-lg"><PenTool size={16} /> Explore Engineering</Link>
-              <a href="#workspaces" className="btn btn-outline btn-lg">Explore the Curriculum <ArrowRight size={16} /></a>
-            </div>
-            <div className="hchips">
-              <span className="chip">3 disciplines</span>
-              <span className="chip">5 workspaces</span>
-              <span className="chip">{readyCount()}/{topicCount()} HLD topics live</span>
-            </div>
+        {/* Hero — text-forward, straight into the content */}
+        <header className="lp-hero">
+          <span className="chip accent"><Sparkles size={12} /> Free · no sign-in required</span>
+          <h1>Learn system design<br />by <span className="hl">designing systems.</span></h1>
+          <p>HLD, LLD and AI/ML system design — explained clearly, with verified code in five languages and the top MNC interview questions worked through in full. Start reading in one click.</p>
+          <div className="acts">
+            <Link to="/lld" className="btn btn-primary btn-lg"><Boxes size={16} /> Start learning</Link>
+            <Link to="/interview" className="btn btn-outline btn-lg"><FileQuestion size={16} /> Interview questions</Link>
           </div>
-          <div><CanvasViz /></div>
+          <div className="hchips">
+            <span className="chip">{lldReady()} LLD patterns, 5 languages each</span>
+            <span className="chip">{readyQuestionCount()} interview questions solved</span>
+            <span className="chip">No account needed</span>
+          </div>
         </header>
 
-        {/* Interactive tabbed showcase */}
-        <section className="lz-show" id="workspaces">
-          <div className="lz-show-head">
-            <h2>One environment. Five workspaces.</h2>
-            <p className="sub">Switch between the real surfaces — each is interactive, and graded the same honest way.</p>
-            <div className="lz-tabs">
-              {TABS.map(t => (
-                <button key={t.id} className={`lz-tab ${t.id === tab ? 'active' : ''}`} onClick={() => setTab(t.id)}>
-                  <t.Icon size={15} /> {t.tag}
-                </button>
-              ))}
-            </div>
+        {/* Pillars — one click to everything */}
+        <section className="lp-sec">
+          <div className="lp-sec-head">
+            <h2>Four ways in</h2>
+            <p className="sub">Everything is open and one click away.</p>
           </div>
-          <div className="lz-show-body">
-            <div className="lz-show-copy">
-              <span className="chip" style={{ color: active.c, marginBottom: 14 }}><active.Icon size={13} /> {active.tag}</span>
-              <h3>{active.title}</h3>
-              <p>{active.desc}</p>
-              <ul>{active.items.map(it => <li key={it}><Check size={15} color={active.c} /> {it}</li>)}</ul>
-              <Link to="/register" className="btn btn-outline go">Open {active.tag} <ArrowRight size={15} /></Link>
-            </div>
-            <div><Viz /></div>
+          <div className="curr-grid">
+            {PILLARS.map(p => (
+              <Link key={p.to} to={p.to} className="card hover curr-card">
+                <span className="ico" style={{ background: `color-mix(in srgb, ${p.c} 15%, transparent)`, color: p.c }}><p.Icon size={19} /></span>
+                <h3>{p.title}</h3>
+                <p>{p.desc}</p>
+                <div className="foot"><span>Open</span><ArrowRight size={14} style={{ marginLeft: 'auto' }} /></div>
+              </Link>
+            ))}
           </div>
         </section>
 
-        {/* Comparison */}
-        <section className="lz-sec">
-          <h2>Why it sticks.</h2>
-          <p className="sub">The difference between recognising an answer and being able to build the system.</p>
+        {/* Solved interview questions — direct links */}
+        <section className="lp-sec">
+          <div className="lp-sec-head row">
+            <div>
+              <h2>Top MNC questions, fully solved</h2>
+              <p className="sub">Asked at Amazon, Google, Meta, Microsoft, Uber and more.</p>
+            </div>
+            <Link to="/interview" className="btn btn-outline btn-sm">All questions <ArrowRight size={14} /></Link>
+          </div>
+          <div className="topic-list">
+            {questions.map(q => (
+              <Link key={q.slug} to={`/interview/${q.kind}/${q.slug}`} className="topic-row">
+                <span className="idx">{q.kind.toUpperCase()}</span>
+                <span className="body">
+                  <b>{q.title}</b>
+                  <span className="q-companies"><Building2 size={11} /> {q.companies.join(' · ')}</span>
+                </span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                  <span className={`chip ${DIFF_CLASS[q.difficulty] || ''}`}>{q.difficulty}</span>
+                  <span className="chip"><Clock size={12} /> {q.minutes}m</span>
+                  <ArrowRight size={15} color="var(--text-3)" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Why it sticks */}
+        <section className="lp-sec">
+          <div className="lp-sec-head">
+            <h2>Learn it properly</h2>
+            <p className="sub">The difference between recognising an answer and being able to build the system.</p>
+          </div>
           <div className="lz-compare">
             <div className="lz-comp">
-              <h4><X size={16} color="var(--rose)" /> Interview-prep platforms</h4>
+              <h4><X size={16} color="var(--rose)" /> Memorising answers</h4>
               <ul>
-                <li><X size={15} color="var(--rose)" /> Memorise patterns and recall canned answers</li>
-                <li><X size={15} color="var(--rose)" /> Static multiple-choice, no real artifact</li>
-                <li><X size={15} color="var(--rose)" /> No feedback on how a design fails in production</li>
-                <li><X size={15} color="var(--rose)" /> Skills evaporate the week after the interview</li>
+                <li><X size={15} color="var(--rose)" /> Recall canned patterns for the interview</li>
+                <li><X size={15} color="var(--rose)" /> No real code, no real architecture</li>
+                <li><X size={15} color="var(--rose)" /> Skills evaporate the week after</li>
               </ul>
             </div>
             <div className="lz-comp good">
               <h4><Sparkles size={16} color="var(--accent-ink)" /> Lumintora</h4>
               <ul>
-                <li><Check size={15} color="var(--green)" /> Design, implement and operate real systems</li>
-                <li><Check size={15} color="var(--green)" /> A persistent artifact you build and revise</li>
-                <li><Check size={15} color="var(--green)" /> Deterministic grading + failure-mode feedback</li>
-                <li><Check size={15} color="var(--green)" /> Competency that transfers straight to the job</li>
+                <li><Check size={15} color="var(--green)" /> Clear explanations, from first principles</li>
+                <li><Check size={15} color="var(--green)" /> Verified code in five languages</li>
+                <li><Check size={15} color="var(--green)" /> Full solutions you can actually reason about</li>
               </ul>
             </div>
           </div>
         </section>
 
-        {/* Lifecycle timeline */}
-        <section className="lz-sec" id="how">
-          <h2>The challenge lifecycle.</h2>
-          <p className="sub">Every challenge runs the loop a real design review runs.</p>
-          <div className="lz-tl">
-            {STEPS.map(s => (
-              <div key={s.n} className="lz-tl-step">
-                <div className="lz-tl-num">{s.n}</div>
-                <h4>{s.title}</h4>
-                <p>{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* FAQ */}
-        <section className="lz-sec" id="faq">
-          <h2 style={{ textAlign: 'center' }}>Questions, answered.</h2>
+        <section className="lp-sec" id="faq">
+          <div className="lp-sec-head"><h2>Questions, answered</h2></div>
           <div className="lz-faq">
             {FAQ.map((f, i) => (
               <details key={i} open={i === 0}>
@@ -166,11 +158,11 @@ export default function Landing() {
         </section>
 
         <section className="lz-cta">
-          <h2>Design your first system in minutes.</h2>
-          <p>Open the architecture canvas, lay out a URL shortener for 50,000 requests a second, and see how your design holds up.</p>
+          <h2>Start learning in one click.</h2>
+          <p>No sign-up, no paywall — open any topic or solved question and start reading.</p>
           <div className="acts">
-            <Link to="/register" className="btn btn-primary btn-lg">Create an account</Link>
-            <Link to="/login" className="btn btn-outline btn-lg">Sign in</Link>
+            <Link to="/lld" className="btn btn-primary btn-lg"><Code2 size={16} /> Open LLD Workshop</Link>
+            <Link to="/interview" className="btn btn-outline btn-lg">Browse interview questions</Link>
           </div>
         </section>
       </div>
@@ -180,11 +172,11 @@ export default function Landing() {
           <div className="cols">
             <div className="about">
               <Logo size={24} dark="var(--text-2)" surface="var(--bg)" />
-              <p>An interactive engineering mastery environment. Design, implement and operate real production systems — not memorized answers.</p>
+              <p>Learn to design systems, not memorize answers. HLD, LLD and AI/ML system design — free and open.</p>
             </div>
-            <div><h5>Workspaces</h5><Link to="/register">HLD Studio</Link><Link to="/register">LLD Workshop</Link><Link to="/register">AI/ML Systems</Link></div>
-            <div><h5>Practice</h5><Link to="/register">Engineering Labs</Link><Link to="/register">Design Arena</Link><a href="#how">How it works</a></div>
-            <div><h5>Company</h5><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/login">Sign in</Link></div>
+            <div><h5>Learn</h5><Link to="/hld">HLD Studio</Link><Link to="/lld">LLD Workshop</Link><Link to="/ai-systems">AI/ML Systems</Link><Link to="/interview">Interview Questions</Link></div>
+            <div><h5>Practice</h5><Link to="/lld/workshop">Class designer</Link><Link to="/hld/canvas">Architecture canvas</Link></div>
+            <div><h5>Account</h5><Link to="/login">Sign in</Link><Link to="/register">Create account</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div>
           </div>
           <div className="bar"><span>© {new Date().getFullYear()} Lumintora</span><span>Engineering systems, not answers.</span></div>
         </div>

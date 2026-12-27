@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import AppShell from '../components/AppShell'
+import AppShell from '../../components/AppShell'
 import {
   Boxes, Plus, X, Trash2, Play, CheckCircle2, AlertTriangle, Info,
   Box, Puzzle, Hexagon, Layers, GitFork,
@@ -99,9 +99,9 @@ export default function LldWorkshop() {
   const removeClass = (id) => { setClasses(cs => cs.filter(c => c.id !== id).map(c => c.extends === id ? { ...c, extends: '' } : c)); dirty() }
 
   return (
-    <AppShell crumbs={[{ label: 'LLD Workshop' }]}>
+    <AppShell crumbs={[{ label: 'LLD Workshop', to: '/lld' }, { label: 'Class designer' }]}>
       <div className="pagehead">
-        <span className="eyebrow">LLD Workshop</span>
+        <span className="eyebrow">LLD Workshop · Class designer</span>
         <h1>{PROBLEM.title}</h1>
         <p className="lede">{PROBLEM.brief}</p>
       </div>

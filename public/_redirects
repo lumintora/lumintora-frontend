@@ -1,0 +1,4 @@
+# Cloudflare Pages SPA fallback: prerendered per-route index.html files are
+# served first (static); anything else falls back to the app shell at 200 so
+# client-side routes resolve on hard refresh / deep links.
+/*    /index.html   200

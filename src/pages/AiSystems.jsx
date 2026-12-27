@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import AppShell from '../components/AppShell'
+import Seo from '../components/Seo'
 import {
   BrainCircuit, ArrowLeft, Check, AlertTriangle,
   FileText, Binary, Database, Search, ListFilter, Sparkles,
@@ -115,6 +116,11 @@ export default function AiSystems() {
 
   return (
     <AppShell crumbs={[{ label: 'AI/ML Systems' }]}>
+      <Seo
+        title="AI/ML Systems Design — Production ML Architecture (RAG, Serving, Agents) | Lumintora"
+        description="Learn AI/ML systems design: production reference architectures for RAG pipelines, low-latency model serving, agents and training — the real component stacks, key decisions and failure modes. Free, no sign-in."
+        path="/ai-systems"
+      />
       <div className="pagehead">
         <span className="eyebrow">AI/ML Systems</span>
         <h1>Production AI engineering</h1>

@@ -10,8 +10,12 @@ import HldStudio from './pages/hld/HldStudio'
 import HldTopic from './pages/hld/HldTopic'
 import ArchitectureCanvas from './pages/hld/ArchitectureCanvas'
 import CapacityCalculator from './pages/hld/CapacityCalculator'
-import LldWorkshop from './pages/LldWorkshop'
+import LldStudio from './pages/lld/LldStudio'
+import LldTopic from './pages/lld/LldTopic'
+import LldWorkshop from './pages/lld/LldWorkshop'
 import AiSystems from './pages/AiSystems'
+import InterviewHome from './pages/interview/InterviewHome'
+import InterviewQuestion from './pages/interview/InterviewQuestion'
 import EngineeringLabs from './pages/EngineeringLabs'
 import DesignArena from './pages/DesignArena'
 import Progress from './pages/Progress'
@@ -69,15 +73,23 @@ export default function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
 
-          {/* New engineering environment */}
+          {/* Public learning surfaces — no sign-in required to learn or use the tools.
+              These are also the SEO-indexed, prerendered routes (see scripts/prerender.mjs). */}
+          <Route path="/hld" element={<HldStudio />} />
+          <Route path="/hld/canvas" element={<ArchitectureCanvas />} />
+          <Route path="/hld/calc" element={<CapacityCalculator />} />
+          <Route path="/hld/:section" element={<HldTopic />} />
+          <Route path="/hld/:section/:topic" element={<HldTopic />} />
+          <Route path="/lld" element={<LldStudio />} />
+          <Route path="/lld/workshop" element={<LldWorkshop />} />
+          <Route path="/lld/:section" element={<LldTopic />} />
+          <Route path="/lld/:section/:topic" element={<LldTopic />} />
+          <Route path="/ai-systems" element={<AiSystems />} />
+          <Route path="/interview" element={<InterviewHome />} />
+          <Route path="/interview/:kind/:slug" element={<InterviewQuestion />} />
+
+          {/* Account / stateful surfaces — sign-in required */}
           <Route path="/overview" element={<ProtectedRoute><Overview /></ProtectedRoute>} />
-          <Route path="/hld" element={<ProtectedRoute><HldStudio /></ProtectedRoute>} />
-          <Route path="/hld/canvas" element={<ProtectedRoute><ArchitectureCanvas /></ProtectedRoute>} />
-          <Route path="/hld/calc" element={<ProtectedRoute><CapacityCalculator /></ProtectedRoute>} />
-          <Route path="/hld/:section" element={<ProtectedRoute><HldTopic /></ProtectedRoute>} />
-          <Route path="/hld/:section/:topic" element={<ProtectedRoute><HldTopic /></ProtectedRoute>} />
-          <Route path="/lld" element={<ProtectedRoute><LldWorkshop /></ProtectedRoute>} />
-          <Route path="/ai-systems" element={<ProtectedRoute><AiSystems /></ProtectedRoute>} />
           <Route path="/labs" element={<ProtectedRoute><EngineeringLabs /></ProtectedRoute>} />
           <Route path="/arena" element={<ProtectedRoute><DesignArena /></ProtectedRoute>} />
           <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />

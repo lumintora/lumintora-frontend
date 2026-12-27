@@ -5,17 +5,19 @@ import Logo from './Logo'
 import ThemeToggle from './ThemeToggle'
 import {
   LayoutGrid, Network, Boxes, BrainCircuit, FlaskConical, Swords, LineChart,
-  Menu, X, LogOut, User, Settings, ChevronRight, Flame,
+  Menu, X, LogOut, User, Settings, ChevronRight, Flame, FileQuestion,
 } from 'lucide-react'
 import '../styles/app.css'
 
-// New information architecture — seven first-class engineering surfaces.
+// New information architecture — first-class engineering surfaces.
 const NAV = [
-  { section: 'Workspace' },
-  { to: '/overview',    icon: LayoutGrid,    label: 'Overview' },
+  { section: 'Learn' },
   { to: '/hld',         icon: Network,       label: 'HLD Studio' },
   { to: '/lld',         icon: Boxes,         label: 'LLD Workshop' },
   { to: '/ai-systems',  icon: BrainCircuit,  label: 'AI/ML Systems' },
+  { to: '/interview',   icon: FileQuestion,  label: 'Interview Questions' },
+  { section: 'Workspace' },
+  { to: '/overview',    icon: LayoutGrid,    label: 'Overview' },
   { section: 'Practice' },
   { to: '/labs',        icon: FlaskConical,  label: 'Engineering Labs' },
   { to: '/arena',       icon: Swords,        label: 'Design Arena' },
@@ -93,8 +95,19 @@ function UserMenu() {
   )
 }
 
+function AuthCta() {
+  const { user } = useAuth()
+  if (user) return null
+  return (
+    <div className="auth-cta">
+      <Link to="/login" className="btn btn-ghost btn-sm">Sign in</Link>
+      <Link to="/register" className="btn btn-primary btn-sm">Sign up free</Link>
+    </div>
+  )
+}
+
 /**
- * AppShell — the authenticated engineering environment frame.
+ * AppShell — the engineering environment frame (public pages render it too).
  * Pass `crumbs` (array of { label, to? }) to populate the topbar trail.
  */
 export default function AppShell({ children, crumbs = [] }) {
@@ -124,6 +137,7 @@ export default function AppShell({ children, crumbs = [] }) {
           <div className="spacer" />
           <ThemeToggle />
           <UserMenu />
+          <AuthCta />
         </header>
         <main className="shell-main animate-fade">{children}</main>
         <ShellFooter />
@@ -146,6 +160,7 @@ function ShellFooter() {
           <Link to="/hld">HLD Studio</Link>
           <Link to="/lld">LLD Workshop</Link>
           <Link to="/ai-systems">AI/ML Systems</Link>
+          <Link to="/interview">Interview Questions</Link>
         </div>
         <div className="col">
           <h5>Practice</h5>
